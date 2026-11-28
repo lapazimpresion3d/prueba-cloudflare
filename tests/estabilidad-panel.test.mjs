@@ -8,9 +8,9 @@ test("52.T.8f: todos los módulos coordinados nacen protegidos y con recursos ve
  let total=0;
  for(const d of dirs){const html=leer(d.name+"/index.html");if(!html.includes("inicio-modulo-rol.mjs"))continue;total++;
   assert.match(html,/<html[^>]*data-modulo-estado="cargando"/,d.name);
-  assert.match(html,/href="\.\.\/navegacion-admin\.css\?v=52t8k2a"/,d.name);
-  assert.match(html,/href="\.\.\/panel-admin\.css\?v=52t8k2a"/,d.name);
-  assert.match(html,/src="\.\.\/inicio-modulo-rol\.mjs\?v=52t8k2a"/,d.name);
+  assert.match(html,/href="\.\.\/navegacion-admin\.css\?v=52t8k2b"/,d.name);
+  assert.match(html,/href="\.\.\/panel-admin\.css\?v=52t8k2b"/,d.name);
+  assert.match(html,/src="\.\.\/inicio-modulo-rol\.mjs\?v=52t8k2b"/,d.name);
   assert.ok(html.indexOf('id="arranque-modulo"')<html.indexOf("<main"),d.name);
   assert.match(html,/id="arranque-modulo-texto" role="status"/,d.name);
  }

@@ -45,12 +45,20 @@ try{
   try{
    await abrir(page,"/"+e.id+"/panel?plan="+p.id);await esperarInicio(page);await menu(page,"#admin-menu");
    if(e.id==="bahia-tours"){const grupos=await page.locator("#admin-nav .admin-grupo:not([hidden]) h2").allTextContents();assert.ok(grupos.includes("Experiencias y reservaciones"));assert.equal(grupos.includes("Productos y abastecimiento"),false);assert.equal(grupos.includes("Finanzas"),["p3","p4"].includes(p.id));}
-   await page.locator("#admin-soporte").click();await listo(page);if(e.id==="bahia-tours")assert.ok((await page.locator(".admin-sidebar h2").allTextContents()).includes("Experiencias y reservaciones"));assert.ok(await page.locator("#contenido").isVisible());
-   assert.ok((await page.locator("#contexto").textContent()).includes(e.nombre));
-   assert.equal(await page.locator(".admin-sidebar a[aria-current=page]").count(),1);
-   await menu(page,".admin-menu-toggle");await page.locator('.admin-sidebar a[href*="/suscripcion/"]').click();await listo(page);assert.ok(await page.locator("#contenido").isVisible());
-   const q=new URL(page.url()).searchParams;assert.equal(q.get("negocio"),e.id);assert.equal(q.get("plan"),p.id);
-   await page.locator(".admin-breadcrumb a").click();await esperarInicio(page);
+   await page.locator("html[data-panel-persistente=si]").waitFor();
+   const lateral=await page.locator("#cabecera-admin").elementHandle();await page.evaluate(()=>window.__pruebaPersistencia=1);
+   await page.locator("#admin-soporte").click();
+   const marco=page.frameLocator(".demo-panel-marco iframe");
+   await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();
+   assert.ok(await lateral.isVisible());assert.equal(await page.evaluate(()=>window.__pruebaPersistencia),1);
+   assert.ok(await marco.locator("#contenido").isVisible());assert.ok((await marco.locator("#contexto").textContent()).includes(e.nombre));
+   assert.equal(await page.locator("#admin-nav [aria-current=page]").count(),1);
+   await menu(page,"#admin-menu");await page.locator("#admin-suscripcion").click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();
+   assert.ok(await marco.locator("#contenido").isVisible());
+   const q=new URL(page.url()).searchParams;assert.equal(q.get("negocio"),e.id);assert.equal(q.get("plan"),p.id);assert.ok(await lateral.isVisible());
+   await page.goBack();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(page.url().includes("/soporte/"));
+   await page.goForward();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(page.url().includes("/suscripcion/"));
+   await menu(page,"#admin-menu");await page.locator("#admin-resumen").click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(await marco.locator("#admin-inicio").isVisible());assert.equal(await page.evaluate(()=>window.__pruebaPersistencia),1);
    assert.deepEqual(errs,[]);console.log("OK navegación",viewport.width,e.id,p.id);
   }catch(err){errores.push(viewport.width+" "+e.id+" "+p.id+": "+err.message+" | "+errs.join(" | "));}finally{await ctx.close();}
  }
