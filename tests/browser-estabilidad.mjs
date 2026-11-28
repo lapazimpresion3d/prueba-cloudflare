@@ -51,6 +51,8 @@ try{
    const marco=page.frameLocator(".demo-panel-marco iframe");
    await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();
    assert.ok(await lateral.isVisible());assert.equal(await page.evaluate(()=>window.__pruebaPersistencia),1);
+   if(viewport.width<780)assert.equal(await page.locator("#admin-menu").getAttribute("aria-expanded"),"false");
+   assert.equal(await page.locator(".demo-panel-marco").getAttribute("aria-busy"),null);
    assert.ok(await marco.locator("#contenido").isVisible());assert.ok((await marco.locator("#contexto").textContent()).includes(e.nombre));
    assert.equal(await page.locator("#admin-nav [aria-current=page]").count(),1);
    await menu(page,"#admin-menu");await page.locator("#admin-suscripcion").click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();

@@ -4,7 +4,7 @@ import {contextoVista,accesoVista,urlVista} from "./vista-rol.mjs";
 // Cada herramienta conserva su documento, ciclo de vida y validaciones originales.
 export function destinoPersistente(url,origen,id,plan){
  const u=new URL(url,origen);
- if(u.origin!==origen||u.searchParams.get("negocio")!==id||u.searchParams.get("plan")!==plan)return null;
+ if(u.origin!==origen||u.username||u.password||u.searchParams.getAll("negocio").length!==1||u.searchParams.getAll("plan").length!==1||u.searchParams.getAll("vista").length>1||u.searchParams.getAll("seccion").length>1||u.searchParams.get("negocio")!==id||u.searchParams.get("plan")!==plan)return null;
  const path=u.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,"");
  let key=null;
  if(path==="/demostraciones"&&u.searchParams.get("vista")==="administracion"){
@@ -25,16 +25,21 @@ export function montarPanelPersistente(){
  .demo-panel-marco iframe{display:block;width:100%;border:0;min-height:560px;background:#f2f5f8}
  .demo-panel-marco [hidden],.demo-panel-marco[hidden]{display:none!important}
  .demo-panel-marco .demo-panel-estado{padding:16px;background:white;border:1px solid #d8dee5;border-radius:10px}
- .demo-panel-marco iframe[aria-busy=true]{visibility:hidden;height:560px}
+ .demo-panel-marco iframe[aria-busy=true]{visibility:hidden;height:var(--altura-carga,560px)}
+ .demo-panel-marco:focus{outline:none}
+ .demo-panel-marco .demo-panel-estado button,.demo-panel-marco .demo-panel-estado a{margin-inline-end:8px}
+ @media print{.demo-panel-marco{display:block!important}.demo-panel-estado{display:none!important}}
  .modo-admin main.demo-panel-abierto>section:not(#cabecera-admin),.modo-admin main.demo-panel-abierto>div:not(.demo-panel-marco){display:none!important}
  .admin-shell.demo-panel-abierto>main{display:none!important}
  .demo-panel-marco{view-transition-name:none}
  @media(max-width:780px){.demo-panel-marco iframe{min-height:480px}}
  `;document.head.append(css);
- const box=document.createElement("div");box.className="demo-panel-marco";box.hidden=true;
+ const box=document.createElement("div");box.className="demo-panel-marco";box.hidden=true;box.tabIndex=-1;box.setAttribute("aria-label","Contenido administrativo");
  const estado=document.createElement("div");estado.className="demo-panel-estado";estado.setAttribute("role","status");estado.hidden=true;
  box.append(estado);host.append(box);
- let frame=null,generacion=0,actual=inicial.url.href,limpiar=()=>{};
+ let frame=null,generacion=0,actual=inicial.url.href,limpiar=()=>{},alturaAnterior=560;
+ const menu=side.querySelector("#admin-menu,.admin-menu-toggle");
+ const cerrarMovil=()=>{if(matchMedia("(max-width:780px)").matches&&menu?.getAttribute("aria-expanded")==="true")menu.click();};
  const permitido=dest=>{
   if(!dest)return null;
   const v=contextoVista(id,plan,q,localStorage);
@@ -45,23 +50,24 @@ export function montarPanelPersistente(){
  };
  const resolver=url=>{try{return permitido(destinoPersistente(url,location.origin,id,plan));}catch{return null;}};
  const activar=key=>{for(const n of nav.querySelectorAll("a,button")){const k=n.dataset.adminKey||n.id;if(!k.startsWith("admin-"))continue;if(n.tagName==="BUTTON")n.setAttribute("aria-pressed",String(k===key));if(k===key)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current");}};
- const mostrarError=(url)=>{estado.hidden=false;estado.replaceChildren();const p=document.createElement("p");p.textContent="No se pudo cargar esta sección.";const b=document.createElement("button");b.type="button";b.textContent="Reintentar";b.onclick=()=>abrir(url,false);const a=document.createElement("a");a.href=url;a.textContent="Abrir sección directamente";a.dataset.noPersistir="1";estado.append(p,b,document.createTextNode(" "),a);};
+ const mostrarError=(url)=>{estado.hidden=false;estado.replaceChildren();box.removeAttribute("aria-busy");const p=document.createElement("p");p.textContent="No se pudo cargar esta sección.";const b=document.createElement("button");b.type="button";b.textContent="Reintentar";b.onclick=()=>abrir(url,false);const a=document.createElement("a");a.href=url;a.textContent="Abrir sección directamente";a.dataset.noPersistir="1";estado.append(p,b,document.createTextNode(" "),a);};
  function abrir(url,historial=true){
   const d=resolver(url);if(!d)return false;
   const href=d.url.href;
-  if(historial&&href===actual&&frame)return true;
+  if(historial&&href===actual&&frame&&!frame.hidden)return true;
   limpiar();const turno=++generacion;
-  if(frame)frame.remove();frame=null;
+  if(frame){if(!frame.hidden&&!frame.hasAttribute("aria-busy"))alturaAnterior=Math.max(560,frame.offsetHeight);frame.remove();}frame=null;
+  box.style.setProperty("--altura-carga",Math.min(alturaAnterior,Math.max(560,window.innerHeight))+"px");
   actual=href;
   if(historial&&location.href!==href)history.pushState({demoPanel:true},"",href);
-  host.classList.add("demo-panel-abierto");box.hidden=false;activar(d.key);
+  host.classList.add("demo-panel-abierto");box.hidden=false;activar(d.key);cerrarMovil();box.setAttribute("aria-busy","true");
   estado.textContent="Cargando sección…";estado.hidden=false;
   const f=document.createElement("iframe");frame=f;f.title="Contenido del panel administrativo";f.setAttribute("aria-busy","true");
-  let obs=null,resize=null,timer=null,desvincular=()=>{};
-  limpiar=()=>{obs?.disconnect();resize?.disconnect();clearTimeout(timer);desvincular();};
-  const error=()=>{if(turno!==generacion)return;limpiar();f.hidden=true;mostrarError(href);};
+  let obs=null,resize=null,timer=null,raf=0,desvincular=()=>{},fallido=false;
+  limpiar=()=>{obs?.disconnect();resize?.disconnect();clearTimeout(timer);cancelAnimationFrame(raf);desvincular();};
+  const error=()=>{if(turno!==generacion||fallido)return;fallido=true;limpiar();f.hidden=true;mostrarError(href);};
   f.addEventListener("load",()=>{
-   if(turno!==generacion)return;
+   if(turno!==generacion||fallido)return;
    try{
     limpiar();
     const w=f.contentWindow,doc=f.contentDocument;
@@ -69,7 +75,8 @@ export function montarPanelPersistente(){
     if(!doc||!recibida){error();return;}
     if(recibida.url.href!==actual){actual=recibida.url.href;history.replaceState({demoPanel:true},"",actual);activar(recibida.key);}
     const st=doc.createElement("style");st.textContent=`
-     html,body{margin:0!important;background:#f2f5f8!important;overflow-x:hidden}
+     html,body{margin:0!important;min-height:0!important;height:auto!important;background:#f2f5f8!important;overflow-x:hidden}
+     html{overflow-y:hidden!important}
      body>.barra,body>header,.admin-sidebar,#cabecera-admin,.admin-breadcrumb{display:none!important}
      .admin-shell,body.modo-admin main{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
      .admin-shell>main{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 16px!important}
@@ -85,14 +92,14 @@ export function montarPanelPersistente(){
     };
     doc.addEventListener("click",interno);
     desvincular=()=>doc.removeEventListener("click",interno);
-    const medir=()=>{if(turno!==generacion)return;f.style.height=Math.max(560,doc.body.scrollHeight,doc.documentElement.scrollHeight>f.clientHeight?doc.documentElement.scrollHeight:0)+"px";};
+    const medir=()=>{if(turno!==generacion||fallido)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(turno!==generacion||fallido)return;const contenido=doc.querySelector("main");if(!contenido)return;const r=contenido.getBoundingClientRect();const h=Math.max(560,Math.ceil(r.top+Math.max(r.height,contenido.scrollHeight)+16));if(Math.abs(f.offsetHeight-h)>1)f.style.height=h+"px";});};
     const listo=()=>{
      if(turno!==generacion)return;
      const html=doc.documentElement;
      if(html.dataset.moduloEstado==="error"||doc.querySelector("#arranque-panel[data-error]")){error();return;}
      if(html.dataset.moduloEstado!=="listo"&&html.dataset.demoLista!=="si")return;
-     obs?.disconnect();clearTimeout(timer);f.removeAttribute("aria-busy");estado.hidden=true;
-     medir();if(!resize){resize=new ResizeObserver(medir);resize.observe(doc.body);}
+     obs?.disconnect();clearTimeout(timer);f.removeAttribute("aria-busy");box.removeAttribute("aria-busy");estado.hidden=true;
+     medir();if(!resize){resize=new ResizeObserver(medir);resize.observe(doc.querySelector("main")||doc.body);}
     };
     obs=new MutationObserver(listo);obs.observe(doc.documentElement,{attributes:true,subtree:true,attributeFilter:["data-modulo-estado","data-demo-lista","data-error"]});
     timer=setTimeout(error,20000);listo();

@@ -1,0 +1,2 @@
+# 52.T.8k.2c — Refinamiento del panel persistente
+Se ajusta altura a la geometría del contenido (sin usar la altura mínima del documento como medida), se agrupan mediciones por cuadro de animación, se cierra el menú móvil al navegar y se mejora aria-busy y recuperación. Se rechazan parámetros ambiguos de contexto. Se conserva la arquitectura de marco de mismo origen. No se garantiza impresión del documento padre ni sincronización externa real; pendientes pruebas visuales y de impresión. Sin despliegue.
