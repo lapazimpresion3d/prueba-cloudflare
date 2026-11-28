@@ -8,9 +8,10 @@ export function intervaloCalendario(d,inicio,duracion){if(!fecha(d)||!Number.isI
 const local=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(v)&&Number.isFinite(Date.parse(v+"Z"))&&new Date(v+"Z").toISOString().slice(0,19)===v;
 export function eventoCalendario(d){if(!d||!texto(d.id,160)||!texto(d.titulo,140)||!local(d.inicio)||!local(d.fin)||d.fin<=d.inicio||Date.parse(d.fin+"Z")-Date.parse(d.inicio+"Z")>86400000||!Array.isArray(d.recursos)||d.recursos.length>8||d.recursos.some(x=>!texto(x,100)))throw Error("Evento inválido.");return {id:d.id,titulo:d.titulo,inicio:d.inicio,fin:d.fin,recursos:[...new Set(d.recursos)].sort(),zona:zonaCalendario};}
 const solapa=(a,b)=>a.inicio<b.fin&&b.inicio<a.fin;
-export function crearCalendarioPractica(storage,id,plan){
+export function crearCalendarioPractica(storage,id,plan,proveedor="google"){
+ if(!["google","apple"].includes(proveedor))throw Error("Proveedor inválido.");
  if(!admiteCalendario(id,plan))throw Error("Calendario no disponible.");
- const key="lapaz:calendario:practica:v1:"+id+":"+plan,base=()=>({version:1,id,plan,conectado:false,porRecurso:false,eventos:[],externos:[],historial:[],fallo:false});
+ const key="lapaz:calendario:practica:v1:"+id+":"+plan+(proveedor==="apple"?":apple":""),base=()=>({version:1,id,plan,conectado:false,porRecurso:false,eventos:[],externos:[],historial:[],fallo:false});
  function leer(){const raw=storage.getItem(key);if(raw===null)return base();if(raw.length>600000)throw Error("Calendario demasiado grande.");const d=JSON.parse(raw);if(d.version!==1||d.id!==id||d.plan!==plan||typeof d.conectado!=="boolean"||typeof d.porRecurso!=="boolean"||typeof d.fallo!=="boolean"||plan==="p2"&&d.porRecurso||!Array.isArray(d.eventos)||d.eventos.length>3000||!Array.isArray(d.externos)||d.externos.length>100||!Array.isArray(d.historial)||d.historial.length>50||plan!=="p4"&&d.externos.length)throw Error("Calendario inválido.");d.eventos=d.eventos.map(x=>{if(!texto(x.calendario,120)||x.clave!==JSON.stringify([x.calendario,x.id]))throw Error("Identificador inválido.");return {...eventoCalendario(x),calendario:x.calendario,clave:x.clave};});d.externos=d.externos.map(eventoCalendario);if(new Set(d.eventos.map(x=>x.clave)).size!==d.eventos.length||new Set(d.externos.map(x=>x.id)).size!==d.externos.length)throw Error("Eventos duplicados.");return d;}
  function guardar(d){const raw=JSON.stringify(d);if(raw.length>600000)throw Error("Límite local.");storage.setItem(key,raw);}
  function registro(d,x){d.historial=[x,...d.historial].slice(0,50);}
