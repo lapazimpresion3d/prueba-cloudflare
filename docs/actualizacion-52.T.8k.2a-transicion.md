@@ -1,0 +1,2 @@
+# 52.T.8k.2a — Transición visual acotada
+Se elimina el fundido global, se excluyen menú y encabezado de la animación, y se conserva desplazamiento de menú de escritorio por negocio, paquete y rol. Se anima solo el contenido de módulos independientes cuando el navegador admite transiciones nativas. Sigue siendo navegación entre documentos: no garantiza persistencia DOM ni ausencia de parpadeo durante carga en todos los navegadores. No modifica permisos, operaciones ni datos de negocio. Pendiente arquitectura persistente y validación visual.

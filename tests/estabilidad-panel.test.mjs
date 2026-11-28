@@ -8,9 +8,9 @@ test("52.T.8f: todos los módulos coordinados nacen protegidos y con recursos ve
  let total=0;
  for(const d of dirs){const html=leer(d.name+"/index.html");if(!html.includes("inicio-modulo-rol.mjs"))continue;total++;
   assert.match(html,/<html[^>]*data-modulo-estado="cargando"/,d.name);
-  assert.match(html,/href="\.\.\/navegacion-admin\.css\?v=52t8k"/,d.name);
-  assert.match(html,/href="\.\.\/panel-admin\.css\?v=52t8k"/,d.name);
-  assert.match(html,/src="\.\.\/inicio-modulo-rol\.mjs\?v=52t8k"/,d.name);
+  assert.match(html,/href="\.\.\/navegacion-admin\.css\?v=52t8k2a"/,d.name);
+  assert.match(html,/href="\.\.\/panel-admin\.css\?v=52t8k2a"/,d.name);
+  assert.match(html,/src="\.\.\/inicio-modulo-rol\.mjs\?v=52t8k2a"/,d.name);
   assert.ok(html.indexOf('id="arranque-modulo"')<html.indexOf("<main"),d.name);
   assert.match(html,/id="arranque-modulo-texto" role="status"/,d.name);
  }
@@ -27,3 +27,5 @@ test("52.T.8f: estilos de arranque confinados y publicación después de montar 
  assert.match(js,/raiz\.dataset\.moduloEstado="error"/);
  assert.doesNotMatch(js,/setTimeout\s*\(/);
 });
+
+test("52.T.8k.2a: el menú y encabezado no participan del fundido",()=>{const css=leer("panel-admin.css");assert.match(css,/::view-transition-old\(root\)\{animation:none/);assert.match(css,/view-transition-name:demo-admin-menu/);assert.match(css,/::view-transition-group\(demo-admin-menu\),::view-transition-group\(demo-admin-barra\)\{animation:none/);assert.match(css,/::view-transition-new\(demo-admin-contenido\)\{animation:120ms/);for(const f of ["panel-admin.mjs","navegacion-admin.mjs"])assert.match(leer(f),/conservarPosicionMenu\(/);});

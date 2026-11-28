@@ -1,3 +1,4 @@
+import {conservarPosicionMenu} from "./posicion-menu-admin.mjs";
 import {admiteCotizaciones} from "./cotizaciones-practica.mjs";
 import {contextoVista,accesoVista,urlVista,montarSelector} from "./vista-rol.mjs";
 import {tituloAdmin,gruposPorGiro} from "./perfil-panel.mjs";
@@ -47,6 +48,6 @@ export function montarNavegacion(){
  const v=contextoVista(id,plan,q,localStorage);montarSelector(side,id,plan,v);const grupos=gruposPorGiro(e.giro,gruposAdmin);
  for(const [g,items] of grupos){const div=el("div",undefined,"admin-grupo");div.append(el("h2",g));for(const [key,nombre] of items){const href=enlacesAdmin(id,plan,contexto())[key];if(!href||v.activa&&(v.invalida||!accesoVista(v.d,v.i,key)))continue;const a=el("a",tituloAdmin(e.giro,key,nombre));a.href=urlVista(href,v);if(key===activo)a.setAttribute("aria-current","page");a.addEventListener("click",()=>{a.href=urlVista(enlacesAdmin(id,plan,contexto())[key],v);});div.append(a);}if(div.children.length>1)nav.append(div);}
  const extra=el("div",undefined,"admin-grupo admin-enlaces");for(const [label,url] of [["← Volver al negocio",enlacesDemo(id,plan,true).negocio],["Otras demostraciones","/demostraciones/ejemplos/"]]){const a=el("a",label);a.href=url;extra.append(a);}nav.append(extra);
- document.body.classList.add("modo-modulo-admin");main.before(shell);shell.append(side,main);
+ document.body.classList.add("modo-modulo-admin");main.before(shell);shell.append(side,main);conservarPosicionMenu(side,id,plan);
  const breadcrumb=el("div",undefined,"admin-breadcrumb"),home=el("a","Inicio");home.href=urlVista(enlacesDemo(id,plan).administracion,v);breadcrumb.append(home,document.createTextNode(" / "+(tituloAdmin(e.giro,activo,grupos.flatMap(g=>g[1]).find(x=>x[0]===activo)?.[1]??"Administración"))));main.prepend(breadcrumb);
 }
