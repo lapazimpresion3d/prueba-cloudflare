@@ -1,0 +1,2 @@
+# 52.T.8j.2 — URLs amigables de módulos
+Tabla cerrada de módulos, validación por giro y paquete, recursos absolutos y contexto compartido. El panel persistente convierte los destinos técnicos administrativos a URLs amigables al navegar. Bahía Tours utiliza /panel/reservaciones para pasajeros; el restaurante utiliza esa misma sección para mesas. Citas y comandas conservan sus vistas administrativas. Los enlaces técnicos siguen disponibles. Pendiente CI y revisión de enlaces internos y QR (52.T.8j.3). Sin publicación.

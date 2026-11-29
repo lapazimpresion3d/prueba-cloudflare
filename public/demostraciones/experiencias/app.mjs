@@ -1,7 +1,8 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {crearCatalogoTurismo,camposBilingues,semillaTurismo} from "../turismo-catalogo.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
 import {inspeccionarJpeg} from "../seguridad-imagen.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),plan=q.get("plan"),f=$("form"),el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
+const $=id=>document.getElementById(id),q=parametrosDemo(),plan=q.get("plan"),f=$("form"),el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
 const avisar=s=>$("aviso").textContent=s;let repo,id=null,fotos=[],version=0,ocupado=false;
 const etiquetas={itinerario:"Itinerario",incluye:"Incluye",extras:"Servicios adicionales (informativos)",requisitos:"Requisitos y restricciones",encuentro:"Punto de encuentro",cancelacion:"Política de cancelación"};
 function campo(nombre,txt,tipo="text",max=1500){const l=el("label",txt),n=el(tipo==="textarea"?"textarea":"input");n.name=nombre;n.maxLength=max;if(tipo==="textarea")n.rows=3;else n.type=tipo;l.append(n);return l;}

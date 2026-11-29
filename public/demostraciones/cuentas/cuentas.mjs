@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {estadoOperacion,diarioOperacion} from "../recuperacion-pagos.mjs";
 import {panelPagosMultiples} from "./pagos-ui.mjs";
 import {versionCuenta} from "../cobro-cuenta.mjs";
@@ -9,7 +10,7 @@ import {importe} from "../config.mjs";
 import {nombresEstado} from "../pedidos-practica.mjs";
 import {nombresCobro,estadoCobro} from "../cobros-practica.mjs";
 import {textoLinea} from "../menu-comal-practica.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan");
+const $=id=>document.getElementById(id),q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan");
 const el=(t,s,c)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;if(c)n.className=c;return n;};
 if(!admiteCuentas(id,plan)){$("error").textContent="Cuentas de mesa no incluidas en este negocio o paquete.";$("error").hidden=false;}
 else{
@@ -21,7 +22,7 @@ else{
  const diario=diarioOperacion(sessionStorage,"lapaz:demo:operacion:"+id);
  const aviso=s=>{$("aviso").textContent=s;};
  $("panel").href=links.administracion;
- $("terminales-link").href="../terminales/?"+query;
+ $("terminales-link").href="/demostraciones/terminales/?"+query;
  $("cocina").href="/demostraciones/cocina/?"+query+"&origen=servidor";
  $("servicio").href=$("cocina").href+"&vista=mesas";
  $("cobros").href="/demostraciones/pedidos/?"+query+"&origen=servidor";

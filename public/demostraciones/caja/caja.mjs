@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {nombreRolEmpleado} from "../empresa-practica.mjs";
 import {comprobanteCorte} from "../comprobantes-practica.mjs";
 import {montarComprobante} from "../comprobantes-ui.mjs";
@@ -7,7 +8,7 @@ import {obtenerEstablecimiento} from "../establecimientos.mjs";
 import {importe} from "../config.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
 const $=id=>document.getElementById(id),el=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;},opt=(t,v)=>new Option(t,v);
-const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan");
+const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan");
 try{
  const store=crearPosPractica(sessionStorage,id,plan,{empresaStorage:localStorage}),e=obtenerEstablecimiento(id),d=store.empresa();
  $("titulo").textContent="Caja y cortes · "+e.nombre;$("volver").href=enlacesDemo(id,plan).administracion;
@@ -24,7 +25,7 @@ try{
  function corte(t){$("corte").hidden=false;recibo.mostrar(comprobanteCorte(t));}
  function render(){
   const a=actor(),ctx=store.contexto(...a),ts=store.consultarCaja(...a);actual=ts.find(t=>t.estado==="abierto")??null;
-  $("pos").href="../pos/?"+new URLSearchParams({negocio:id,plan,sucursal:a[0],empleado:a[1]});
+  $("pos").href="/demostraciones/pos/?"+new URLSearchParams({negocio:id,plan,sucursal:a[0],empleado:a[1]});
   $("apertura").hidden=!!actual;$("activo").hidden=!actual;
   if(actual){$("turno").textContent=actual.id+" · Empleado "+(actual.empleado+1);$("movimientos").hidden=ctx.rol==="cajero";$("cerrar").disabled=ctx.rol==="cajero"&&actual.empleado!==a[1];$("totales").replaceChildren(...Object.entries({...campos,...(actual.resumen.anticiposAplicados?{anticiposAplicados:"Anticipos previos aplicados (no caja)"}:{})}).map(([k,n])=>{const div=el("div");div.append(el("span",n),el("strong",importe(actual.resumen[k])));return div;}));$("lista-movimientos").replaceChildren(...actual.movimientos.map(m=>el("p",m.tipo+" · "+m.motivo+" · "+importe(m.importe))));diferencia();}
   $("historial").replaceChildren(...ts.filter(t=>t.estado==="cerrado").map(t=>{const div=el("div"),b=el("button","Ver corte");b.type="button";b.onclick=()=>corte(t);div.append(el("p",t.id+" · "+importe(t.resumen.totalVentas)+" · Diferencia "+importe(t.cierre.diferencia)),b);return div;}));

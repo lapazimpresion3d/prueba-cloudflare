@@ -1,5 +1,6 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {crearSalidasTurismo,hoyTurismo} from "../turismo-salidas.mjs";import {crearCatalogoTurismo} from "../turismo-catalogo.mjs";import {crearTurismo} from "../turismo-practica.mjs";import {enlacesDemo} from "../presentaciones.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),plan=q.get("plan"),el=(t,s)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;return n;},aviso=s=>$("aviso").textContent=s;
+const $=id=>document.getElementById(id),q=parametrosDemo(),plan=q.get("plan"),el=(t,s)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;return n;},aviso=s=>$("aviso").textContent=s;
 const rf=$("recurso"),sf=$("salida"),bf=$("bloqueo");
 function opciones(n,x){const old=n.value;n.replaceChildren(...x.map(([id,t])=>new Option(t,id)));if(x.some(([id])=>id===old))n.value=old;}
 function llenar(f,d){for(const [k,v] of Object.entries(d)){const n=f.elements[k];if(n){if(n.type==="checkbox")n.checked=v;else n.value=v;}}}

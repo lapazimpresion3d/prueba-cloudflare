@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
 import {clientesDemo,notasCitaDemo,seleccionCita} from "../clientes-practica.mjs";
@@ -9,7 +10,7 @@ import {admiteCitas,recursosCita,serviciosCita,relojLocal,sumarDias,horaCita,hor
 import {crearCitasRemotas,prepararCita} from "../citas-remotas.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,txt,clase)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(clase)e.className=clase;return e;};
-const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),admin=q.get("vista")==="agenda",personalizada=q.get("practica")==="1";
+const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),admin=q.get("vista")==="agenda",personalizada=q.get("practica")==="1";
 const negocio=obtenerEstablecimiento(id);
 if(!negocio||!admiteCitas(id,plan)){
  $("error").textContent="Las citas no están disponibles para este negocio y plan."; $("error").hidden=false;

@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoPedido} from "../guardia-operacion.mjs";
 import {estadoCobro,nombresCobro,revisionCobro,metodosCobroDemo,motivosAnulacion,centavosCobro,resumenCobros,validarCambioPedido} from "../cobros-practica.mjs";
@@ -11,7 +12,7 @@ import {admitePedidos,crearPedidosPractica,modalidadesPedido,nombresEstado,trans
 import {crearPedidosRemotos,detectarPedidos} from "../pedidos-remotos.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,texto,clase)=>{const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(clase)e.className=clase;return e;};
-const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan");
+const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan");
 const negocio=obtenerEstablecimiento(id);
 if(!negocio||!admitePedidos(id,plan)){
   $("error").textContent="Este negocio o plan no admite pedidos de práctica."; $("error").hidden=false;

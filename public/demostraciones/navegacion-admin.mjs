@@ -1,3 +1,4 @@
+import {parametrosDemo,rutaModuloDemo} from "./contexto-ruta.mjs";
 import {conservarPosicionMenu} from "./posicion-menu-admin.mjs";
 import {admiteCotizaciones} from "./cotizaciones-practica.mjs";
 import {contextoVista,accesoVista,urlVista,montarSelector} from "./vista-rol.mjs";
@@ -37,7 +38,7 @@ export function enlacesAdmin(id,plan,contexto={}){
 }
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
 export function montarNavegacion(){
- const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),ruta=location.pathname.split("/").filter(Boolean).filter(x=>x!=="index.html").at(-1),activo=rutaAdmin(ruta,q.get("vista")),e=obtenerEstablecimiento(id),p=planes.find(x=>x.id===plan);if(!activo||!e||!p||!enlacesAdmin(id,plan)[activo])return;
+ const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),ruta=rutaModuloDemo(),activo=rutaAdmin(ruta,q.get("vista")),e=obtenerEstablecimiento(id),p=planes.find(x=>x.id===plan);if(!activo||!e||!p||!enlacesAdmin(id,plan)[activo])return;
  const main=document.querySelector("main"),header=document.querySelector("body>header");if(!main||!header)return;
  let perfil;try{perfil=crearPerfilesLocales(sessionStorage).leer(id);}catch{perfil=e;}
  const shell=el("div",undefined,"admin-shell"),side=el("aside",undefined,"admin-sidebar"),nav=el("nav");nav.id="modulo-admin-nav";nav.setAttribute("aria-label","Panel administrativo");

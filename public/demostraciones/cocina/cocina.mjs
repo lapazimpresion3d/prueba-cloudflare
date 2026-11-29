@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoPedido} from "../guardia-operacion.mjs";
 import {estadoCobro,nombresCobro,validarCambioPedido} from "../cobros-practica.mjs";
@@ -7,7 +8,7 @@ import {importe} from "../config.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
 import {crearPedidosPractica,nombresEstado} from "../pedidos-practica.mjs";
 import {crearPedidosRemotos,detectarPedidos} from "../pedidos-remotos.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),mesas=q.get("vista")==="mesas";
+const $=id=>document.getElementById(id),q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),mesas=q.get("vista")==="mesas";
 const el=(t,s,c)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;if(c)n.className=c;return n;};
 if(!(mesas?admiteComandas(id,plan):admiteCocina(id,plan))){$("error").textContent="Esta vista no está incluida en el negocio o paquete.";$("error").hidden=false;}
 else{

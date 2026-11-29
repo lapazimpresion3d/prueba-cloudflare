@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {leerCodigo} from "../credenciales-fidelizacion.mjs";
 import {leerDirectorio} from "../directorio-clientes.mjs";
 import {nombreRolEmpleado} from "../empresa-practica.mjs";
@@ -13,7 +14,7 @@ import {clientesDemo} from "../clientes-practica.mjs";
 import {metodosCobroDemo,centavosCobro,motivosAnulacion} from "../cobros-practica.mjs";
 import {normalizarOpciones,opcionesComal,claveLinea,textoLinea} from "../menu-comal-practica.mjs";
 const $=id=>document.getElementById(id),el=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;},opt=(t,v)=>new Option(t,v);
-const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),e=obtenerEstablecimiento(id);
+const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),e=obtenerEstablecimiento(id);
 try{
  if(!admitePos(id,plan))throw Error("Punto de venta disponible en P3 y P4.");
  const store=crearPosPractica(sessionStorage,id,plan,{empresaStorage:localStorage}),catalogo=crearCatalogosLocales(sessionStorage).leer(id);
@@ -46,8 +47,8 @@ try{
  }
  function pago(){const m=$("metodo").value;$("campo-folio").hidden=m==="efectivo"||!resumen?.total;$("recibido").disabled=m!=="efectivo"||!resumen?.total;let n=0;try{n=centavosCobro($("recibido").value);}catch{}$("cambio").textContent="Cambio: "+importe(m==="efectivo"?Math.max(0,n-(resumen?.total??0)):0);}
  function render(){
-  const turno=store.consultarCaja(actor().sucursal,actor().empleado).find(t=>t.estado==="abierto");$("estado-turno").textContent=turno?"Turno activo: "+turno.id:"Caja cerrada. Abre un turno antes de vender.";$("abrir-caja").href="../caja/?"+new URLSearchParams({negocio:id,plan,sucursal:actor().sucursal,empleado:actor().empleado});
-  $("abrir-inventario").href="../inventario/?"+new URLSearchParams({negocio:id,plan,sucursal:actor().sucursal,empleado:actor().empleado});
+  const turno=store.consultarCaja(actor().sucursal,actor().empleado).find(t=>t.estado==="abierto");$("estado-turno").textContent=turno?"Turno activo: "+turno.id:"Caja cerrada. Abre un turno antes de vender.";$("abrir-caja").href="/demostraciones/caja/?"+new URLSearchParams({negocio:id,plan,sucursal:actor().sucursal,empleado:actor().empleado});
+  $("abrir-inventario").href="/demostraciones/inventario/?"+new URLSearchParams({negocio:id,plan,sucursal:actor().sucursal,empleado:actor().empleado});
   const a=store.contexto(actor().sucursal,actor().empleado);$("descuento").disabled=a.rol==="cajero";if(a.rol==="cajero")$("descuento").value=0;
   $("beneficios").hidden=plan!=="p4";if(plan==="p4"){const t=store.tarjetaCliente(actor().sucursal,actor().empleado,$("cliente").value),prev=$("recompensa").value;$("recompensa").replaceChildren(opt("Sin recompensa",""),...(t?.recompensas??[]).filter(x=>x.estado==="disponible").map(x=>opt((catalogo.find(p=>p.id===x.producto)?.nombre??x.producto)+" · "+x.porcentaje+"%",x.id)));if([...$("recompensa").options].some(x=>x.value===prev))$("recompensa").value=prev;$("tarjeta-aviso").textContent=t?t.nivel+" · "+t.sellos+"/"+t.meta+" sellos":"";}try{resumen=store.previsualizarBeneficio(catalogo,lineas,{...actor(),cliente:$("cliente").value,descuento:Number($("descuento").value),codigo:$("cupon").value,puntos:Number($("puntos").value),recompensa:$("recompensa").value});$("beneficio-aviso").textContent=resumen.beneficio?((resumen.beneficio.codigo?"Promoción "+resumen.beneficio.codigo+" · ":"")+"Puntos que obtendrás: "+resumen.beneficio.ganados+" · Canje: "+resumen.beneficio.canjeados+(resumen.avisoCosto?" · "+resumen.avisoCosto:"")):"";}catch(err){resumen=null;aviso(err.message);}
   $("lineas").replaceChildren(...lineas.map((l,i)=>{const row=el("div"),p=catalogo.find(x=>x.id===l.id);row.className="pos-linea";row.append(el("span",resumen?textoLinea(resumen.detalle[i]):p.nombre),boton("−",()=>{if(--l.cantidad===0)lineas.splice(i,1);render();}),el("strong",String(l.cantidad)),boton("+",()=>{if(l.cantidad<20){l.cantidad++;render();}}));return row;}));

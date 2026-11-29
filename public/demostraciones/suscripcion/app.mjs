@@ -1,7 +1,8 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {consultarSuscripcionPractica,estadosModulo} from "../suscripcion-practica.mjs";
 import {importe} from "../config.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id),q=parametrosDemo();
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
 const fecha=s=>new Date(s+"T12:00:00Z").toLocaleDateString("es-MX",{timeZone:"America/Mazatlan"});
 function lista(id,datos){$(id).replaceChildren(...datos.map(x=>el("li",x)));}

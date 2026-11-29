@@ -1,6 +1,7 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {crearSoportePractica,categorias,estados,impactos,filtrarSoporte,resumenSoporte} from "../soporte-practica.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id),q=parametrosDemo();
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
 const fmt=s=>new Date(s).toLocaleString("es-MX",{timeZone:"America/Mazatlan"});
 function opciones(n,datos,todas){if(todas)n.append(new Option(todas,""));for(const [k,v] of Object.entries(datos))n.append(new Option(v,k));}

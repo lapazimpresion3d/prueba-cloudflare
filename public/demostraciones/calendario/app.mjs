@@ -1,9 +1,10 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {calendarioICS} from "../calendario-ics.mjs";
 import {admiteCalendario,crearCalendarioPractica,intervaloCalendario,enlaceGoogleCalendario} from "../calendario-practica.mjs";
 import {eventosFuente} from "../calendario-fuentes.mjs";
 import {hoyTurismo} from "../turismo-salidas.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n;},aviso=t=>$("aviso").textContent=t;
+const $=id=>document.getElementById(id),q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n;},aviso=t=>$("aviso").textContent=t;
 try{if(q.get("rolVista")==="1"||!admiteCalendario(id,plan))throw Error("Vista de propietario y paquete compatible requeridos.");let proveedor="google",c=crearCalendarioPractica(sessionStorage,id,plan,proveedor);const fuente=()=>eventosFuente(sessionStorage,id,plan,hoyTurismo());$("volver").href=enlacesDemo(id,plan).administracion;$("recursos-label").hidden=plan==="p2";$("externos-seccion").hidden=plan!=="p4";
 const boton=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=()=>ejecutar(fn);return b;};
 function tarjetas(root,items,fn){const n=$(root);n.replaceChildren(...items.map(fn));if(!items.length)n.append(el("p","Sin registros."));}

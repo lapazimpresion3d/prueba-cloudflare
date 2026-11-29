@@ -1,6 +1,7 @@
+import {parametrosDemo,rutaModuloDemo} from "./contexto-ruta.mjs";
 // Mantiene oculto el documento parcial hasta montar contenido y navegación.
 const raiz=document.documentElement,arranque=document.getElementById("arranque-modulo");
-const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),ruta=location.pathname.split("/").filter(Boolean).filter(x=>x!=="index.html").at(-1);
+const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),ruta=rutaModuloDemo();
 const modulos={"economia-turismo":"app.mjs","rentabilidad-turismo":"app.mjs",abordaje:"app.mjs",pasajeros:"app.mjs",calendario:"app.mjs",salidas:"app.mjs",experiencias:"app.mjs",suscripcion:"app.mjs",soporte:"app.mjs",auditoria:"app.mjs",alertas:"app.mjs",reportes:"app.mjs",clientes:"app.mjs",fidelizacion:"app.mjs",cotizaciones:"app.mjs",pos:"pos.mjs",caja:"caja.mjs",compras:"app.mjs",recetas:"app.mjs",inventario:"app.mjs",almacen:"app.mjs",comprobantes:"app.mjs",pedidos:"pedidos.mjs",citas:"citas.mjs",reservaciones:"reservaciones.mjs",cocina:"cocina.mjs",cuentas:"cuentas.mjs",terminales:"terminales.mjs"};
 async function iniciar(){
  const [{contextoVista,accesoVista,urlVista},{rutaAdmin,montarNavegacion,enlacesAdmin},{enlacesDemo}]=await Promise.all([import("./vista-rol.mjs"),import("./navegacion-admin.mjs"),import("./presentaciones.mjs")]);

@@ -1,9 +1,10 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {admiteCuentas} from "../cuentas-practica.mjs";
 import {importe} from "../config.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),negocio=q.get("negocio"),plan=q.get("plan"),query=new URLSearchParams({negocio,plan});
+const $=id=>document.getElementById(id),q=parametrosDemo(),negocio=q.get("negocio"),plan=q.get("plan"),query=new URLSearchParams({negocio,plan});
 const el=(t,s)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;return n;};
 const aviso=s=>$("aviso").textContent=s;let ocupado=false;
-$("cuentas").href="../cuentas/?"+query;
+$("cuentas").href="/demostraciones/cuentas/?"+query;
 async function api(method="GET",d){const r=await fetch("/api/demo/terminales?"+query,{method,credentials:"same-origin",cache:"no-store",...(d?{headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}:{})});const v=await r.json();if(!r.ok)throw Error(v.error||"No se pudo consultar.");return v;}
 async function cargar(){const v=await api();$("form").hidden=false;
  $("terminales").replaceChildren(...v.terminales.map(t=>{

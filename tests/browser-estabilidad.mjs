@@ -57,9 +57,9 @@ try{
    assert.equal(await page.locator("#admin-nav [aria-current=page]").count(),1);
    await menu(page,"#admin-menu");await page.locator("#admin-suscripcion").click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();
    assert.ok(await marco.locator("#contenido").isVisible());
-   const q=new URL(page.url()).searchParams;assert.equal(q.get("negocio"),e.id);assert.equal(q.get("plan"),p.id);assert.ok(await lateral.isVisible());
-   await page.goBack();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(page.url().includes("/soporte/"));
-   await page.goForward();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(page.url().includes("/suscripcion/"));
+   const q=new URL(page.url()).searchParams;assert.equal(q.has("negocio"),false);assert.equal(q.get("plan"),p.id);assert.ok(await lateral.isVisible());
+   await page.goBack();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(new URL(page.url()).pathname.endsWith("/soporte"));
+   await page.goForward();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(new URL(page.url()).pathname.endsWith("/suscripcion"));
    await menu(page,"#admin-menu");await page.locator("#admin-resumen").click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();assert.ok(await marco.locator("#admin-inicio").isVisible());assert.equal(await page.evaluate(()=>window.__pruebaPersistencia),1);
    assert.deepEqual(errs,[]);console.log("OK navegación",viewport.width,e.id,p.id);
   }catch(err){errores.push(viewport.width+" "+e.id+" "+p.id+": "+err.message+" | "+errs.join(" | "));}finally{await ctx.close();}

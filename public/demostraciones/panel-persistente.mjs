@@ -1,11 +1,11 @@
-import {parametrosDemo,contextoRuta} from "./contexto-ruta.mjs";
+import {parametrosDemo,contextoRuta,urlAdminAmigable} from "./contexto-ruta.mjs";
 import {enlacesAdmin,rutaAdmin} from "./navegacion-admin.mjs";
 import {contextoVista,accesoVista,urlVista} from "./vista-rol.mjs";
 // El marco es del mismo origen y solo recibe rutas administrativas existentes.
 // Cada herramienta conserva su documento, ciclo de vida y validaciones originales.
 export function destinoPersistente(url,origen,id,plan){
  const u=new URL(url,origen);const amigable=contextoRuta(u);
- if(amigable){if(u.origin!==origen||!amigable.admin||amigable.id!==id||amigable.plan!==plan)return null;const tecnica=new URL("/demostraciones/?"+amigable.params,origen);const d=destinoPersistente(tecnica,origen,id,plan);return d?{key:d.key,url:u}:null;}
+ if(amigable){if(u.origin!==origen||!amigable.admin||amigable.id!==id||amigable.plan!==plan)return null;const tecnica=new URL("/demostraciones/"+(amigable.modulo?amigable.modulo+"/":"")+"?"+amigable.params,origen);const d=destinoPersistente(tecnica,origen,id,plan);return d?{key:d.key,url:u}:null;}
  if(u.origin!==origen||u.username||u.password||u.searchParams.getAll("negocio").length!==1||u.searchParams.getAll("plan").length!==1||u.searchParams.getAll("vista").length>1||u.searchParams.getAll("seccion").length>1||u.searchParams.get("negocio")!==id||u.searchParams.get("plan")!==plan)return null;
  const path=u.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,"");
  let key=null;
@@ -55,7 +55,7 @@ export function montarPanelPersistente(){
  const mostrarError=(url)=>{estado.hidden=false;estado.replaceChildren();box.removeAttribute("aria-busy");const p=document.createElement("p");p.textContent="No se pudo cargar esta sección.";const b=document.createElement("button");b.type="button";b.textContent="Reintentar";b.onclick=()=>abrir(url,false);const a=document.createElement("a");a.href=url;a.textContent="Abrir sección directamente";a.dataset.noPersistir="1";estado.append(p,b,document.createTextNode(" "),a);};
  function abrir(url,historial=true){
   const d=resolver(url);if(!d)return false;
-  const href=d.url.href;
+  const href=new URL(urlAdminAmigable(d.url.href,location.origin),location.origin).href;
   if(historial&&href===actual&&frame&&!frame.hidden)return true;
   limpiar();const turno=++generacion;
   if(frame){if(!frame.hidden&&!frame.hasAttribute("aria-busy"))alturaAnterior=Math.max(560,frame.offsetHeight);frame.remove();}frame=null;
@@ -109,7 +109,7 @@ export function montarPanelPersistente(){
   });
   timer=setTimeout(error,20000);f.src=href;box.append(f);return true;
  }
- for(const a of nav.querySelectorAll("a[href]")){const d=resolver(a.href);if(d)a.dataset.adminKey=d.key;}
+ for(const a of nav.querySelectorAll("a[href]")){const d=resolver(a.href);if(d){a.dataset.adminKey=d.key;a.href=urlAdminAmigable(a.href,location.origin);}}
  const click=e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest?.("a[href]");if(!a||a.dataset.noPersistir||a.hasAttribute("download")||a.target&&a.target!=="_self")return;

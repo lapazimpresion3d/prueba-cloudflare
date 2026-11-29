@@ -1,10 +1,11 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
 import {admiteMesas,mesasComal,horariosMesa,validarReserva,crearReservasLocales,estadosReserva,transicionesReserva,relojLocal,sumarDias,horaCita,enlaceMesa} from "../mesas-practica.mjs";
 import {clientesDemo,notasCitaDemo} from "../clientes-practica.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
 import {qrMesa} from "./qr-preview.mjs";
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),admin=q.get("vista")==="empresa";
+const $=id=>document.getElementById(id),q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),admin=q.get("vista")==="empresa";
 const el=(t,s)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;return n;};
 const aviso=s=>{$("aviso").textContent=s;};
 if(!admiteMesas(id,plan)){$("error").textContent="Reservaciones no disponibles para este negocio o paquete.";$("error").hidden=false;}
