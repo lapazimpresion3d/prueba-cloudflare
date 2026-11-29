@@ -290,7 +290,7 @@ function actualizarBotonesServidor(){
   const configurado=contextoServidor?.establecimiento.id===negocio.id&&contextoServidor?.plan.id===plan.id&&contextoServidor.persistenciaConfigurada===true;
   $("demo-sesion").disabled=ocupada||perfilOcupado||fotoPendiente||!configurado;
   $("demo-cargar").disabled=ocupada||perfilOcupado||fotoPendiente||!configurado||!practicaActiva;
-  $("demo-guardar").disabled=ocupada||perfilOcupado||fotoPendiente||!configurado||!practicaActiva||!revisiones.has(negocio.id);
+  $("demo-guardar").disabled=ocupada||perfilOcupado||fotoPendiente||!configurado||!practicaActiva||!revisiones.has(negocio.id+":"+plan.id);
   actualizarPerfilRemoto();
 }
 async function consultarContexto(){
@@ -322,26 +322,26 @@ async function operarServidor(accion){
       // Obtener revisión sin sobreescribir cambios locales.
       const copia=await peticion(rutaServidor("catalogo",id,p));
       if(copia.establecimiento!==id||!Number.isSafeInteger(copia.revision))throw Error("Copia inválida.");
-      if(copia.revision===0)revisiones.set(id,0);
+      if(copia.revision===0)revisiones.set(id+":"+p,0);
       aviso(copia.revision===0?"Práctica conectada. Puedes guardar la copia actual.":"Hay una copia guardada. Cárgala antes de modificarla y guardarla.");
     }else if(accion==="cargar"){
       const antes=JSON.stringify(catalogos.leer(id));
       const copia=await peticion(rutaServidor("catalogo",id,p));
       if(copia.establecimiento!==id||!Number.isSafeInteger(copia.revision))throw Error("Copia inválida.");
       if(antes!==JSON.stringify(catalogos.leer(id)))throw Error("El catálogo local cambió mientras se cargaba. Intenta de nuevo.");
-      const guardado=catalogos.importar(id,copia.catalogo);revisiones.set(id,copia.revision);
+      const guardado=catalogos.importar(id,copia.catalogo);revisiones.set(id+":"+p,copia.revision);
       if(negocio.id===id){reiniciarFormulario();categorias();renderCatalogo();renderEditor();}
       aviso(guardado?"Copia cargada en esta pestaña.":"Copia cargada en memoria; no se conserva al recargar.");
     }else if(accion==="guardar"){
-      if(!revisiones.has(id))throw Error("Conecta o carga la copia primero.");
+      if(!revisiones.has(id+":"+p))throw Error("Conecta o carga la copia primero.");
       const catalogo=catalogos.leer(id).map(x=>({...x,disponible:x.disponible!==false}));
-      const copia=await peticion(rutaServidor("catalogo",id,p),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({revision:revisiones.get(id),catalogo})});
+      const copia=await peticion(rutaServidor("catalogo",id,p),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({revision:revisiones.get(id+":"+p),catalogo})});
       if(copia.establecimiento!==id||!Number.isSafeInteger(copia.revision))throw Error("Respuesta inválida.");
-      revisiones.set(id,copia.revision);aviso("Copia guardada en servidor · revisión "+copia.revision+".");
+      revisiones.set(id+":"+p,copia.revision);aviso("Copia guardada en servidor · revisión "+copia.revision+".");
     }
   }catch(e){
     if(e.status===401){practicaActiva=false;perfilActivo=false;revisiones.clear();revisionesPerfil.clear();}
-    if(e.status===409)revisiones.delete(id);
+    if(e.status===409)revisiones.delete(id+":"+p);
     aviso(e.message||"No se pudo completar la operación.");
   }finally{ocupada=false;actualizarBotonesServidor();}
 }
@@ -349,7 +349,7 @@ function actualizarPerfilRemoto(){
   const listo=contextoServidor?.establecimiento.id===negocio.id&&contextoServidor?.plan.id===plan.id&&contextoServidor?.perfilConfigurado===true;
   $("perfil-conectar").disabled=perfilOcupado||ocupada||!listo;
   $("perfil-cargar").disabled=perfilOcupado||ocupada||!listo||!perfilActivo;
-  $("perfil-guardar").disabled=perfilOcupado||ocupada||!listo||!perfilActivo||!revisionesPerfil.has(negocio.id);
+  $("perfil-guardar").disabled=perfilOcupado||ocupada||!listo||!perfilActivo||!revisionesPerfil.has(negocio.id+":"+plan.id);
 }
 async function operarPerfil(accion){
   if(perfilOcupado||ocupada||imagenPendiente||!contextoServidor?.perfilConfigurado)return;
@@ -363,23 +363,23 @@ async function operarPerfil(accion){
     if(accion==="conectar"){
       await peticion("/api/demo/sesion",{method:"POST"});perfilActivo=true;revisionesPerfil.clear();revisiones.clear();practicaActiva=false;
       const c=revisar(await peticion(rutaServidor("perfil",id,p)));
-      if(c.revision===0)revisionesPerfil.set(id,0);
+      if(c.revision===0)revisionesPerfil.set(id+":"+p,0);
       aviso(c.revision===0?"Sesión activa. Aplica tus cambios y guarda la identidad.":"Hay una identidad guardada. Recupérala antes de guardar cambios.");
     }else if(accion==="cargar"){
       const antes=JSON.stringify(perfiles.leer(id));
       const c=revisar(await peticion(rutaServidor("perfil",id,p)));
       if(antes!==JSON.stringify(perfiles.leer(id)))throw Error("La identidad local cambió mientras se recuperaba.");
-      const local=perfiles.guardar(id,perfilPlano(c.perfil));revisionesPerfil.set(id,c.revision);
+      const local=perfiles.guardar(id,perfilPlano(c.perfil));revisionesPerfil.set(id+":"+p,c.revision);
       if(negocio.id===id){cargarPerfil();renderPerfil();renderVista();}
       aviso(local?"Identidad recuperada.":"Identidad recuperada en memoria; el almacenamiento local está bloqueado.");
     }else{
-      if(!revisionesPerfil.has(id))return;
-      const c=revisar(await peticion(rutaServidor("perfil",id,p),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({revision:revisionesPerfil.get(id),perfil:perfiles.leer(id)})}));
-      revisionesPerfil.set(id,c.revision);aviso("Identidad guardada en tu sesión · revisión "+c.revision+".");
+      if(!revisionesPerfil.has(id+":"+p))return;
+      const c=revisar(await peticion(rutaServidor("perfil",id,p),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({revision:revisionesPerfil.get(id+":"+p),perfil:perfiles.leer(id)})}));
+      revisionesPerfil.set(id+":"+p,c.revision);aviso("Identidad guardada en tu sesión · revisión "+c.revision+".");
     }
   }catch(e){
     if(e.status===401){perfilActivo=false;practicaActiva=false;revisionesPerfil.clear();revisiones.clear();}
-    if(e.status===409)revisionesPerfil.delete(id);
+    if(e.status===409)revisionesPerfil.delete(id+":"+p);
     aviso(e.message||"No fue posible completar la operación.");
   }finally{perfilOcupado=false;actualizarBotonesServidor();}
 }
