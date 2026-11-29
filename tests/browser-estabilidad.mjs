@@ -103,6 +103,29 @@ try{
    console.log("OK operaciones persistentes",viewport.width);
   }catch(err){errores.push("Operaciones persistentes "+viewport.width+": "+err.message);}finally{await ctx.close();}
  }
+
+ // Una sola pestaña recorre paquetes y negocios: no se limpia el almacenamiento.
+ for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+  const ctx=await browser.newContext({viewport}),page=await ctx.newPage();
+  try{
+   for(const e of establecimientos)for(const p of planes){
+    await abrir(page,"/"+e.id+"/panel?plan="+p.id+"&seccion=perfil");await page.locator("html[data-demo-lista=si]").waitFor();
+    const nombre=page.locator('#form-perfil [name="nombre"]');await nombre.waitFor();
+    assert.equal(await nombre.inputValue(),e.nombre);
+    await nombre.fill(e.nombre+" "+p.id);
+    await page.locator("#form-perfil").evaluate(f=>f.requestSubmit());
+    await page.waitForFunction(({id,plan})=>JSON.parse(sessionStorage.getItem("lapaz:demo:perfil:v1:"+id+":"+plan)||"null")?.perfil?.nombre?.endsWith(" "+plan),{id:e.id,plan:p.id});
+   }
+   for(const e of establecimientos)for(const p of planes){
+    await abrir(page,"/"+e.id+"/panel?plan="+p.id+"&seccion=perfil");await page.locator("html[data-demo-lista=si]").waitFor();
+    assert.equal(await page.locator('#form-perfil [name="nombre"]').inputValue(),e.nombre+" "+p.id);
+   }
+   await abrir(page,"/cafe-mirador/panel?plan=p2&seccion=perfil");await page.locator("html[data-demo-lista=si]").waitFor();
+   await page.reload();await page.locator("html[data-demo-lista=si]").waitFor();assert.equal(await page.locator('#form-perfil [name="nombre"]').inputValue(),"Café Mirador p2");
+   const otra=await ctx.newPage();await abrir(otra,"/cafe-mirador/panel?plan=p4&seccion=perfil");await otra.locator("html[data-demo-lista=si]").waitFor();assert.equal(await otra.locator('#form-perfil [name="nombre"]').inputValue(),"Café Mirador");await otra.close();
+   console.log("OK aislamiento de 24 perfiles y pestaña independiente",viewport.width);
+  }catch(err){errores.push("Aislamiento "+viewport.width+": "+err.message);}finally{await ctx.close();}
+ }
  // Una visita por ruta administrativa distinta, respetando negocio y plan compatibles.
  const vistos=new Set();
  const ctx2=await browser.newContext({viewport:{width:1280,height:900}});

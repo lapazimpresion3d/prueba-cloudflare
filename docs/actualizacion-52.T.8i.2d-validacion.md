@@ -1,0 +1,2 @@
+# 52.T.8i.2d — Validación integral local
+Se corrige la prueba de privacidad del directorio que seguía consultando la clave histórica. Se amplía Chromium con edición y relectura de 24 perfiles en una misma pestaña, en escritorio y móvil, recarga y nueva pestaña independiente. Las pruebas unitarias existentes cubren catálogo, restauración selectiva, pedidos, citas, reservas y directorio. No equivale a aislamiento de seguridad multiusuario ni certificación de D1. La persistencia remota sigue desactivada en el Worker público. Pendiente CI y auditoría residual.
