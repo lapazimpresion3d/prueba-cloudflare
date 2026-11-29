@@ -1,3 +1,4 @@
+import {parametrosDemo} from "./contexto-ruta.mjs";
 import {conservarPosicionMenu} from "./posicion-menu-admin.mjs";
 import {crearTurismo} from "./turismo-practica.mjs";
 import {hoyTurismo} from "./turismo-salidas.mjs";
@@ -16,7 +17,7 @@ export function montarInicioAdmin({negocio,plan,catalogos,perfiles,empresaStorag
  $("admin-plan").textContent=plan.nombre;const perfil=perfiles.leer(negocio.id),im=el("img",undefined,"admin-logo");im.src=perfil.logo||logoDemo(negocio.id);im.alt="";$("nombre-admin").before(im);
  conservarPosicionMenu($("cabecera-admin"),negocio.id,plan.id);
  const nav=$("admin-nav"),menu=$("admin-menu");function abrir(v){nav.hidden=!v;menu.setAttribute("aria-expanded",String(v));}const media=matchMedia("(max-width: 780px)");abrir(!media.matches);media.addEventListener("change",e=>abrir(!e.matches));menu.onclick=()=>abrir(nav.hidden);
- const v=contextoVista(negocio.id,plan.id,new URLSearchParams(location.search),empresaStorage);montarSelector($("admin-selector-rol"),negocio.id,plan.id,v);if(v.activa){for(const [,items] of gruposAdmin)for(const [id] of items){const n=$(id);if(!accesoVista(v.d,v.i,id)||v.invalida)n.hidden=true;else if(n.tagName==="A")n.href=urlVista(n.getAttribute("href"),v);} $("admin-ejemplos-seccion").hidden=true;$("admin-indicadores").hidden=true;$("admin-ayuda-texto").textContent="Selecciona una herramienta autorizada. Vuelve a propietario para configurar el negocio.";}
+ const v=contextoVista(negocio.id,plan.id,parametrosDemo(),empresaStorage);montarSelector($("admin-selector-rol"),negocio.id,plan.id,v);if(v.activa){for(const [,items] of gruposAdmin)for(const [id] of items){const n=$(id);if(!accesoVista(v.d,v.i,id)||v.invalida)n.hidden=true;else if(n.tagName==="A")n.href=urlVista(n.getAttribute("href"),v);} $("admin-ejemplos-seccion").hidden=true;$("admin-indicadores").hidden=true;$("admin-ayuda-texto").textContent="Selecciona una herramienta autorizada. Vuelve a propietario para configurar el negocio.";}
  if(negocio.giro==="turismo")$("admin-ejemplos-seccion").hidden=true;
  const grupos=gruposPorGiro(negocio.giro,gruposAdmin);
  if(negocio.giro==="turismo"){const extra=nav.querySelector(".admin-enlaces"),nuevos=[];for(const [g,items] of grupos){const div=el("div",undefined,"admin-grupo");div.append(el("h2",g));for(const [id] of items)div.append($(id));nuevos.push(div);}nav.replaceChildren(...nuevos,extra);}

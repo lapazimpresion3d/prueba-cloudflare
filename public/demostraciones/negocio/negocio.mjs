@@ -1,3 +1,4 @@
+import {parametrosDemo} from "../contexto-ruta.mjs";
 import {admiteCuentas,cuentaIdValida} from "../cuentas-practica.mjs";
 import {admiteMesas,mesasComal} from "../mesas-practica.mjs";
 import {opcionesComal,normalizarOpciones} from "../menu-comal-practica.mjs";
@@ -12,14 +13,14 @@ import {iniciarCarrito} from "../carrito-ui.mjs";
 import {admiteCitas,serviciosCita} from "../citas-practica.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,txt,clase)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(clase)e.className=clase;return e;};
-const q=new URLSearchParams(location.search);
+const q=parametrosDemo();
 const base=obtenerEstablecimiento(q.get("negocio"));
 const plan=planes.find(p=>p.id===q.get("plan"));
 const practica=q.get("practica")==="1";
 const t=base&&presentacionDe(base.id);
 if(!base||!plan||!t){
   $("error").textContent="Esta demostración no existe. ";
-  const a=el("a","Explorar negocios");a.href="../";$("error").append(a);$("error").hidden=false;
+  const a=el("a","Explorar negocios");a.href="/demostraciones/ejemplos/";$("error").append(a);$("error").hidden=false;
 }else{
   let datos=base;
   if(practica){

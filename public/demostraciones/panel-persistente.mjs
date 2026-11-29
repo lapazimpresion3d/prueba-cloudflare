@@ -1,9 +1,11 @@
+import {parametrosDemo,contextoRuta} from "./contexto-ruta.mjs";
 import {enlacesAdmin,rutaAdmin} from "./navegacion-admin.mjs";
 import {contextoVista,accesoVista,urlVista} from "./vista-rol.mjs";
 // El marco es del mismo origen y solo recibe rutas administrativas existentes.
 // Cada herramienta conserva su documento, ciclo de vida y validaciones originales.
 export function destinoPersistente(url,origen,id,plan){
- const u=new URL(url,origen);
+ const u=new URL(url,origen);const amigable=contextoRuta(u);
+ if(amigable){if(u.origin!==origen||!amigable.admin||amigable.id!==id||amigable.plan!==plan)return null;const tecnica=new URL("/demostraciones/?"+amigable.params,origen);const d=destinoPersistente(tecnica,origen,id,plan);return d?{key:d.key,url:u}:null;}
  if(u.origin!==origen||u.username||u.password||u.searchParams.getAll("negocio").length!==1||u.searchParams.getAll("plan").length!==1||u.searchParams.getAll("vista").length>1||u.searchParams.getAll("seccion").length>1||u.searchParams.get("negocio")!==id||u.searchParams.get("plan")!==plan)return null;
  const path=u.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,"");
  let key=null;
@@ -14,7 +16,7 @@ export function destinoPersistente(url,origen,id,plan){
 }
 export function montarPanelPersistente(){
  if(window!==window.top||document.documentElement.dataset.panelPersistente)return;
- const q=new URLSearchParams(location.search),id=q.get("negocio"),plan=q.get("plan"),inicial=destinoPersistente(location.href,location.origin,id,plan);
+ const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),inicial=destinoPersistente(location.href,location.origin,id,plan);
  const side=document.querySelector(".admin-sidebar,#cabecera-admin"),main=document.querySelector("main");
  if(!inicial||!side||!main)return;
  const nav=side.querySelector("nav"),raiz=!!side.matches("#cabecera-admin"),host=raiz?main:main.parentElement;

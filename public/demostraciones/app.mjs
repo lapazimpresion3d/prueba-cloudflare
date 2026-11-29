@@ -1,3 +1,4 @@
+import {parametrosDemo,contextoRuta} from "./contexto-ruta.mjs";
 import {gruposIconos} from "./iconos-perfil.mjs";
 import {admiteCotizaciones} from "./cotizaciones-practica.mjs";
 import {montarInicioAdmin} from "./panel-admin.mjs?v=52t8g4";
@@ -25,7 +26,7 @@ const $ = id=>document.getElementById(id);
 const crear=(tag,texto,clase)=>{const el=document.createElement(tag);if(texto!==undefined)el.textContent=texto;if(clase)el.className=clase;return el;};
 const etiquetas={disponible:"Disponible aquí",en_desarrollo:"En desarrollo",otro_plan:"Plan superior",ejemplo:"Vista previa"};
 const tipos={alimento:"Alimento",fisico:"Producto físico",servicio:"Servicio"};
-const params=new URLSearchParams(location.search);
+const params=parametrosDemo();
 let negocio=obtenerEstablecimiento(params.get("negocio")) ?? establecimientos[0];
 let plan=planes.find(p=>p.id===params.get("plan")) ?? planes[0];
 const vistaAdmin=params.get("vista")==="administracion";
@@ -49,9 +50,10 @@ function boton(textos,activo,accion){
   b.addEventListener("click",accion);return b;
 }
 function guardarURL(){
+  if(!contextoRuta(location.href)){
   const url=new URL(location.href);url.searchParams.set("negocio",negocio.id);url.searchParams.set("plan",plan.id);
   if(vistaAdmin)url.searchParams.set("vista","administracion");else url.searchParams.delete("vista");
-  history.replaceState(null,"",url);
+  history.replaceState(null,"",url); }
   const enlaces=enlacesDemo(negocio.id,plan.id);$("compartir-vista").href=enlaces.negocio;$("cotizar-paquete").href=enlaceCotizacion(negocio.id,plan.id);
   $("admin-ver-negocio").href=enlacesDemo(negocio.id,plan.id,true).negocio;$("admin-salir").href=enlacesDemo(negocio.id,plan.id,true).negocio;
   $("ver-catalogo-editado").href=enlacesDemo(negocio.id,plan.id,true).negocio;
