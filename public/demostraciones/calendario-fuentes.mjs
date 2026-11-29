@@ -13,6 +13,6 @@ export function eventosFuente(storage,id,plan,hoy){
  for(const x of reservas){const k=x.experiencia+":"+x.fecha;if(!items.has(k)){const e=cat.find(t=>t.id===x.experiencia);items.set(k,evento("salida:"+k,"Salida turística de práctica",x.fecha,minutos(x.tarifa.hora),(x.tarifa.duracion??e?.duracion??1)*60,[]));}}
  for(const x of d.bloqueos)items.set("bloqueo:"+x.id,evento("bloqueo:"+x.id,"Mantenimiento de práctica",x.fecha,minutos(x.hora),x.duracion*60,[x.recurso]));
  return [...items.values()];}
- if(id==="taqueria-el-comal")return crearReservasLocales(storage).leer().filter(x=>x.estado==="confirmada").map(x=>evento("mesa:"+x.solicitud,"Reservación de mesa de práctica",x.fecha,x.inicio,x.fin-x.inicio,["mesa-"+x.mesa]));
+ if(id==="taqueria-el-comal")return crearReservasLocales(storage,{plan}).leer().filter(x=>x.estado==="confirmada").map(x=>evento("mesa:"+x.solicitud,"Reservación de mesa de práctica",x.fecha,x.inicio,x.fin-x.inicio,["mesa-"+x.mesa]));
  return crearCitasPractica(storage,id,plan).leer().filter(x=>x.estado==="confirmada").map(x=>evento("cita:"+x.folio,"Cita de práctica",x.fecha,x.inicio,x.fin-x.inicio,[x.recurso]));
 }

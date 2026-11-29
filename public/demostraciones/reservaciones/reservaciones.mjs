@@ -10,9 +10,9 @@ const el=(t,s)=>{const n=document.createElement(t);if(s!==undefined)n.textConten
 const aviso=s=>{$("aviso").textContent=s;};
 if(!admiteMesas(id,plan)){$("error").textContent="Reservaciones no disponibles para este negocio o paquete.";$("error").hidden=false;}
 else{
- const clave="lapaz:demo:reservas:modo",clavePendiente="lapaz:demo:reservas:pendiente",base="/demostraciones/reservaciones/?"+new URLSearchParams({negocio:id,plan}),apiq=new URLSearchParams({negocio:id,plan});
+ const clave="lapaz:demo:reservas:modo:"+id+":"+plan,clavePendiente="lapaz:demo:reservas:pendiente:"+id+":"+plan,base="/demostraciones/reservaciones/?"+new URLSearchParams({negocio:id,plan}),apiq=new URLSearchParams({negocio:id,plan});
  let almacen;try{almacen=sessionStorage;}catch{}
- const guardia=guardiaOperacion(id,plan,admin?q:new URLSearchParams(),localStorage),repo=limitarRepositorio(crearReservasLocales(almacen),guardia,{cambiar:d=>permisoAgenda("mesas",d)});
+ const guardia=guardiaOperacion(id,plan,admin?q:new URLSearchParams(),localStorage),repo=limitarRepositorio(crearReservasLocales(almacen,{plan}),guardia,{cambiar:d=>permisoAgenda("mesas",d)});
  let preferencia=null,pendiente=null,servidor=false,configurado=null,expira=null,remotas=[],validas=false,totalRemoto=null,bloqueado=false,slots=[];
  try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(clave);pendiente=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(pendiente&&!pendiente.datos?.solicitud)pendiente=null;}catch{}
  preferencia=pendiente?"servidor":"local";servidor=!!pendiente;if(guardia.restringida){servidor=false;preferencia="local";pendiente=null;$("remoto").hidden=true;}

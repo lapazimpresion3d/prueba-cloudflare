@@ -33,7 +33,7 @@ if(!negocio||!admiteCitas(id,plan)){
  $("filtro-recurso").replaceChildren(new Option("Todos",""),...recursos.map(r=>new Option(r.nombre,r.id)));
  $("filtro-estado").replaceChildren(new Option("Todos",""),...Object.entries(nombresCita).map(([k,v])=>new Option(v,k)));
  const hoy=relojLocal().fecha;$("fecha").min=hoy;$("fecha").max=sumarDias(hoy,30);$("fecha").value=hoy;
- const remoto=crearCitasRemotas(id,plan),claveModo="lapaz:demo:citas:modo:"+id,clavePendiente="lapaz:demo:citas:pendiente:"+id;
+ const remoto=crearCitasRemotas(id,plan),claveModo="lapaz:demo:citas:modo:"+id+":"+plan,clavePendiente="lapaz:demo:citas:pendiente:"+id+":"+plan;
  let elegido=null,creando=false,servidor=false,ocupado=false,lectura=0,copiaRemota=[],listaValida=false,expira=null,pendiente=null,preferencia=null,configurado=null,comprobando=true;
  let remotoDisponible=false,remotoConsultado=false;
  try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(claveModo);servidor=preferencia==="servidor";const v=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(v?.datos?.solicitud&&Number.isSafeInteger(v.expira)){pendiente=v;servidor=true;}}catch{}

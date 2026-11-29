@@ -55,7 +55,7 @@ test("aislamiento, persistencia y agenda del taller",()=>{
  const cat=obtenerEstablecimiento("auto-servicio-bahia").catalogo;
  const c=t.crear(cat,{servicio:"aceite",recurso:"tecnico-a",fecha:datos.fecha,inicio:480});
  assert.equal(c.fin,540);assert.equal(c.precioCentavos,65000);
- assert.equal(crearCitasPractica(a,id,"p4",o).leer().length,1);
+ assert.equal(crearCitasPractica(a,id,"p4",o).leer().length,0);
  assert.equal(crearCitasPractica(almacen(),id,"p2",o).leer().length,0);
  b.restaurar();assert.equal(b.leer().length,0);assert.equal(t.leer().length,1);
  assert.equal(recursosCita("otro").length,0);assert.equal(serviciosCita(cat).length,3);
@@ -63,6 +63,6 @@ test("aislamiento, persistencia y agenda del taller",()=>{
 test("fallo de almacenamiento no confirma cita y datos corruptos no se muestran",()=>{
  const a={getItem(){return null},setItem(){throw Error("quota")}},r=crearCitasPractica(a,id,"p2",opciones());
  assert.throws(()=>r.crear(catalogo,datos));assert.equal(r.leer().length,0);
- const b=almacen();b.setItem("lapaz:demo:citas:v1:"+id,JSON.stringify({version:1,establecimiento:id,citas:[{folio:"CITA-1",estado:"confirmada"}]}));
+ const b=almacen();b.setItem("lapaz:demo:citas:v1:"+id+":p2",JSON.stringify({version:1,establecimiento:id,citas:[{folio:"CITA-1",estado:"confirmada"}]}));
  assert.equal(crearCitasPractica(b,id,"p2",opciones()).leer().length,0);
 });

@@ -51,7 +51,7 @@ function validaCita(c,id){
 }
 export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
  if(!admiteCitas(id,plan))throw Error("Citas no disponibles para este negocio y plan.");
- const clave="lapaz:demo:citas:v1:"+id;
+ const clave="lapaz:demo:citas:v1:"+id+":"+plan;
  function leer(){
    try{const raw=almacen?.getItem(clave);if(!raw)return [];const v=JSON.parse(raw);
     if(raw.length<=120000&&v.version===1&&v.establecimiento===id&&Array.isArray(v.citas)&&v.citas.length<=MAX&&new Set(v.citas.map(c=>c?.folio)).size===v.citas.length&&v.citas.every(c=>validaCita(c,id)))return copia(v.citas);

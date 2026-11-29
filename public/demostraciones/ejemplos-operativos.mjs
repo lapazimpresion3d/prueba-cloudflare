@@ -5,7 +5,7 @@ import {crearReservasLocales,admiteMesas,horariosMesa} from "./mesas-practica.mj
 import {obtenerEstablecimiento} from "./establecimientos.mjs";
 import {planes} from "./config.mjs";
 // Solo almacenamiento local. Preparar en memoria antes de escribir; restauración conservadora.
-const marca=(id,plan)=>"lapaz:ejemplos:v1:"+id+":"+plan;
+const marca=(id,plan)=>"lapaz:ejemplos:v2:"+id+":"+plan;
 const recetas={
  "taqueria-el-comal":{producto:"pastor",insumos:[["Carne al pastor","g",2000,28000,80],["Tortilla","pza",100,8000,2],["Cebolla","g",1000,2500,10],["Cilantro","g",250,2000,3]]},
  "cafe-mirador":{producto:"espresso",insumos:[["Café molido","g",1000,18000,20]]},
@@ -20,15 +20,15 @@ export function cargarEjemplos(storage,empresaStorage,id,plan,catalogo,{ahora=Da
  const libre=k=>storage.getItem(k)===null;
  const cat=catalogo.filter(p=>p.disponible!==false);
  if(admitePedidos(id,plan)){
- const k="lapaz:demo:pedidos:v1:"+id;
+ const k="lapaz:demo:pedidos:v1:"+id+":"+plan;
  if(libre(k)&&cat.some(ofertaPedible)){const repo=crearPedidosPractica(staged,id,plan,opts),productos=cat.filter(ofertaPedible);for(let j=0;j<3;j++){const p=productos[j%productos.length],o=repo.crear(cat,[{id:p.id,cantidad:j+1}],"recoger",{cliente:"cliente-"+(j+1),pago:"efectivo",nota:""});if(j>0)repo.cambiar(o.folio,"recibido","preparando");if(j>1)repo.cambiar(o.folio,"preparando","listo");}resultados.push("3 pedidos");}else resultados.push("Pedidos existentes conservados o catálogo sin productos.");
  }
  if(admiteCitas(id,plan)){
- const k="lapaz:demo:citas:v1:"+id;
+ const k="lapaz:demo:citas:v1:"+id+":"+plan;
  if(libre(k)&&serviciosCita(cat).length){const repo=crearCitasPractica(staged,id,plan,opts),servicio=serviciosCita(cat)[0].id,recurso=recursosCita(id)[0].id;let total=0;for(let j=0;j<2;j++){for(let d=0;d<7;d++){const fecha=sumarDias(relojLocal(ahora()).fecha,d),slot=horariosCita(id,cat,repo.leer(),{servicio,recurso,fecha},ahora())[0];if(!slot)continue;const c=repo.crear(cat,{servicio,recurso,fecha,inicio:slot.inicio,datosCliente:{cliente:"cliente-"+(j+1),nota:""}});if(j)repo.cambiar(c.folio,"pendiente","confirmada");total++;break;}}resultados.push(total+" citas");}else resultados.push("Agenda existente conservada o sin servicios.");
  }
  if(admiteMesas(id,plan)){
- const k="lapaz:demo:reservas:v1:taqueria-el-comal";if(libre(k)){const repo=crearReservasLocales(staged,opts);for(let j=0;j<2;j++){for(let d=0;d<7;d++){const fecha=sumarDias(relojLocal(ahora()).fecha,d),slot=horariosMesa(repo.leer(),fecha,2,ahora())[0];if(!slot)continue;const c=repo.crear({fecha,personas:2,mesa:slot.mesas[0],inicio:slot.inicio,datosCliente:{cliente:"cliente-"+(j+1),nota:""}});if(j)repo.cambiar(c.solicitud,"pendiente","confirmada");break;}}resultados.push("Reservaciones de ejemplo");}else resultados.push("Reservaciones existentes conservadas.");
+ const k="lapaz:demo:reservas:v1:taqueria-el-comal:"+plan;if(libre(k)){const repo=crearReservasLocales(staged,{...opts,plan});for(let j=0;j<2;j++){for(let d=0;d<7;d++){const fecha=sumarDias(relojLocal(ahora()).fecha,d),slot=horariosMesa(repo.leer(),fecha,2,ahora())[0];if(!slot)continue;const c=repo.crear({fecha,personas:2,mesa:slot.mesas[0],inicio:slot.inicio,datosCliente:{cliente:"cliente-"+(j+1),nota:""}});if(j)repo.cambiar(c.solicitud,"pendiente","confirmada");break;}}resultados.push("Reservaciones de ejemplo");}else resultados.push("Reservaciones existentes conservadas.");
  }
  if(admitePos(id,plan)){
  const k="lapaz:pos:practica:v1:"+id+":"+plan;
@@ -47,7 +47,7 @@ export function cargarEjemplos(storage,empresaStorage,id,plan,catalogo,{ahora=Da
  return {resultados,creados:escrituras.length};
 }
 export function retirarEjemplos(storage,id,plan){const key=marca(id,plan),raw=storage.getItem(key);if(!raw)return {retirados:0,conservados:0};const xs=JSON.parse(raw);if(!Array.isArray(xs)||xs.some(x=>!x||typeof x.k!=="string"||typeof x.despues!=="string"||x.antes!==null))throw Error("Registro de ejemplo inválido.");
- const permitidos=["lapaz:demo:pedidos:v1:"+id,"lapaz:demo:citas:v1:"+id,"lapaz:pos:practica:v1:"+id+":"+plan,...(id==="taqueria-el-comal"?["lapaz:demo:reservas:v1:taqueria-el-comal"]:[])];if(xs.some(x=>!permitidos.includes(x.k)))throw Error("Registro fuera de alcance.");
+ const permitidos=["lapaz:demo:pedidos:v1:"+id+":"+plan,"lapaz:demo:citas:v1:"+id+":"+plan,"lapaz:pos:practica:v1:"+id+":"+plan,...(id==="taqueria-el-comal"?["lapaz:demo:reservas:v1:taqueria-el-comal:"+plan]:[])];if(xs.some(x=>!permitidos.includes(x.k)))throw Error("Registro fuera de alcance.");
  let retirados=0,conservados=0;for(const x of xs){if(storage.getItem(x.k)===x.despues){storage.removeItem(x.k);retirados++;}else conservados++;}storage.removeItem(key);return {retirados,conservados};}
 export function recorridos(disponibles){const tiene=k=>disponibles.includes(k);return [
  {nombre:"Personalizar mi página",pasos:[["admin-catalogo","Edita un producto o servicio y guarda."],["admin-perfil","Cambia la información comercial y revisa tu página."]]},

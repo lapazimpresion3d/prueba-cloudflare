@@ -13,7 +13,7 @@ const el=(t,s,c)=>{const n=document.createElement(t);if(s!==undefined)n.textCont
 if(!(mesas?admiteComandas(id,plan):admiteCocina(id,plan))){$("error").textContent="Esta vista no está incluida en el negocio o paquete.";$("error").hidden=false;}
 else{
  let almacen;try{almacen=sessionStorage;}catch{}
- const guardia=guardiaOperacion(id,plan,q,localStorage),repo=limitarRepositorio(crearPedidosPractica(almacen,id,plan),guardia,{cambiar:permisoPedido}),remoto=crearPedidosRemotos(id,plan),links=enlacesDemo(id,plan),clave="lapaz:demo:pedidos:modo:"+id;
+ const guardia=guardiaOperacion(id,plan,q,localStorage),repo=limitarRepositorio(crearPedidosPractica(almacen,id,plan),guardia,{cambiar:permisoPedido}),remoto=crearPedidosRemotos(id,plan),links=enlacesDemo(id,plan),clave="lapaz:demo:pedidos:modo:"+id+":"+plan;
  let preferencia=null,servidor=false,configurado=null,ocupado=false,datos=[],valida=false,totalRemoto=null,ultima=null,firma=null,expira=null;
  try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(clave);}catch{}
  const cuentaServidor=!guardia.restringida&&q.get("origen")==="servidor";preferencia=cuentaServidor?"servidor":"local";servidor=cuentaServidor;

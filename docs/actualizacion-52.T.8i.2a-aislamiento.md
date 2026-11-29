@@ -1,0 +1,2 @@
+# 52.T.8i.2a — Aislamiento operativo
+Pedidos, citas, reservaciones, carritos, preferencias de origen y pendientes locales utilizan negocio y paquete. Los ejemplos emplean marcador v2 y solo retiran sus propias claves. Las claves antiguas quedan intactas y no se migran automáticamente porque su paquete de origen es ambiguo. Se actualizan consumidores de reservas y pruebas que antes exigían compartir datos. Pendiente aislamiento de catálogo y perfil, auditoría de otras claves y CI. Sin publicación ni cambios en bases remotas.

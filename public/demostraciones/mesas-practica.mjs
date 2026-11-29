@@ -27,8 +27,9 @@ export function enlaceMesa(origen,plan,mesa,practica=false){
  if(!admiteMesas("taqueria-el-comal",plan)||!mesasComal.some(m=>m.id===mesa))throw Error("Mesa inválida.");
  return new URL("/taqueria-el-comal?"+new URLSearchParams({plan,mesa,...(practica?{practica:"1"}:{})}),origen).href;
 }
-export function crearReservasLocales(almacen,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
- const clave="lapaz:demo:reservas:v1:taqueria-el-comal";
+export function crearReservasLocales(almacen,{plan="p2",ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
+ if(!admiteMesas("taqueria-el-comal",plan))throw Error("Paquete de reservaciones inválido.");
+ const clave="lapaz:demo:reservas:v1:taqueria-el-comal:"+plan;
  function leer(){const raw=almacen.getItem(clave);if(!raw)return [];const v=JSON.parse(raw);if(!Array.isArray(v)||v.length>60)throw Error("Historial local inválido.");return v;}
  function guardar(v){almacen.setItem(clave,JSON.stringify(v));}
  function crear(d){const r=leer();if(r.length>=60)throw Error("Límite de 60 reservaciones.");const {seleccion,...v}=validarReserva(d,r,ahora());const c={...v,solicitud:d.solicitud||folio(),estado:"pendiente"};if(r.some(x=>x.solicitud===c.solicitud))throw Error("Solicitud repetida.");guardar([c,...r]);return c;}

@@ -36,11 +36,13 @@ test("creación, fotografía de precios, seguimiento y estados terminales",()=>{
   const p=r.crear(catalogo,lineas,"domicilio");
   assert.equal(p.estado,"recibido");assert.equal(p.total,18000);
   const otro=crearPedidosPractica(a,id,"p4",o);
-  assert.equal(otro.leer()[0].folio,p.folio);
-  assert.throws(()=>otro.cambiar(p.folio,"recibido","entregado"));
-  otro.cambiar(p.folio,"recibido","preparando");
+  assert.equal(otro.leer().length,0);
+  assert.throws(()=>otro.cambiar(p.folio,"recibido","preparando"));
+  const mismo=crearPedidosPractica(a,id,"p2",o);
+  assert.throws(()=>mismo.cambiar(p.folio,"recibido","entregado"));
+  mismo.cambiar(p.folio,"recibido","preparando");
   assert.throws(()=>r.cambiar(p.folio,"recibido","cancelado"));
-  otro.cambiar(p.folio,"preparando","listo");assert.throws(()=>otro.cambiar(p.folio,"listo","entregado"));otro.cobrar(p.folio,{accion:"registrar",revision:0,totalEsperado:p.total,metodo:"efectivo",recibidoCentavos:p.total});otro.cambiar(p.folio,"listo","entregado");
+  mismo.cambiar(p.folio,"preparando","listo");assert.throws(()=>mismo.cambiar(p.folio,"listo","entregado"));mismo.cobrar(p.folio,{accion:"registrar",revision:0,totalEsperado:p.total,metodo:"efectivo",recibidoCentavos:p.total});mismo.cambiar(p.folio,"listo","entregado");
   assert.equal(r.leer()[0].historial.length,4);assert.equal(r.leer()[0].estado,"entregado");
   assert.deepEqual(transicionesPedido("entregado"),[]);
   assert.throws(()=>r.cambiar(p.folio,"entregado","cancelado"));
@@ -63,6 +65,6 @@ test("límite de historial, copia rechazada si almacenamiento falla",()=>{
   assert.throws(()=>b.crear(catalogo,lineas,"local"));assert.equal(b.leer().length,0);
 });
 test("historial corrupto no se representa como pedido válido",()=>{
-  const a=almacen();a.setItem("lapaz:demo:pedidos:v1:"+id,JSON.stringify({version:1,establecimiento:id,pedidos:[{folio:"DEMO-1",estado:"listo",detalle:[],total:0}]}));
+  const a=almacen();a.setItem("lapaz:demo:pedidos:v1:"+id+":p2",JSON.stringify({version:1,establecimiento:id,pedidos:[{folio:"DEMO-1",estado:"listo",detalle:[],total:0}]}));
   assert.equal(crearPedidosPractica(a,id,"p2",opciones()).leer().length,0);
 });

@@ -14,9 +14,9 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   if(!admitePedidos(datos.id,plan))return null;
   let almacen;try{almacen=sessionStorage;}catch{}
   const repo=crearPedidosPractica(almacen,datos.id,plan);
-  const clave="lapaz:demo:carrito:v1:"+datos.id+(practica?":personalizado":":original")+(mesa?":mesa:"+mesa:"")+(visita?":cuenta:"+visita.cuenta:"");
+  const clave="lapaz:demo:carrito:v1:"+datos.id+":"+plan+(practica?":personalizado":":original")+(mesa?":mesa:"+mesa:"")+(visita?":cuenta:"+visita.cuenta:"");
   const modos=modalidadesPedido(datos.id).filter(m=>!mesa||m.id==="local");
-  const remoto=crearPedidosRemotos(datos.id,plan),claveModo="lapaz:demo:pedidos:modo:"+datos.id,clavePendiente=clave+":pendiente";
+  const remoto=crearPedidosRemotos(datos.id,plan),claveModo="lapaz:demo:pedidos:modo:"+datos.id+":"+plan,clavePendiente=clave+":pendiente";
   let lineas=[],enviando=false,servidor=false,conectando=false,pendiente=null,consultando=0,preferencia=null,comprobando=true,configurado=null,expira=null,totalRemoto=null,visitaAbierta=false;
   try{preferencia=almacen?.getItem(claveModo);servidor=preferencia==="servidor";const p=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(p?.datos?.solicitud&&Array.isArray(p.datos.lineas)){pendiente=p;servidor=true;}else if(p?.solicitud&&Array.isArray(p.lineas)){pendiente={datos:p,expira:null};servidor=true;}}catch{}
   preferencia=origenDemostracion({visita:!!visita,pendiente:!!pendiente});servidor=preferencia==="servidor";

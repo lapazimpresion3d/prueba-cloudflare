@@ -18,7 +18,7 @@ if(!negocio||!admitePedidos(id,plan)){
   $("error").textContent="Este negocio o plan no admite pedidos de práctica."; $("error").hidden=false;
 }else{
   let almacen;try{almacen=sessionStorage;}catch{}
-  const guardia=guardiaOperacion(id,plan,q,localStorage),repo=limitarRepositorio(crearPedidosPractica(almacen,id,plan),guardia,{cambiar:permisoPedido,cobrar:a=>a==="anular"?"pedidos.anular":"pedidos.cobrar"}),links=enlacesDemo(id,plan),remoto=crearPedidosRemotos(id,plan),claveModo="lapaz:demo:pedidos:modo:"+id;
+  const guardia=guardiaOperacion(id,plan,q,localStorage),repo=limitarRepositorio(crearPedidosPractica(almacen,id,plan),guardia,{cambiar:permisoPedido,cobrar:a=>a==="anular"?"pedidos.anular":"pedidos.cobrar"}),links=enlacesDemo(id,plan),remoto=crearPedidosRemotos(id,plan),claveModo="lapaz:demo:pedidos:modo:"+id+":"+plan;
   let servidor=false,ocupado=false,generacion=0,preferencia=null,comprobando=false,configurado=null,totalRemoto=null,expiraActual=null,objetivoCobro=null;
   try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(claveModo);servidor=preferencia==="servidor";}catch{}
   const cuentaServidor=!guardia.restringida&&q.get("origen")==="servidor";preferencia=cuentaServidor?"servidor":"local";servidor=cuentaServidor;

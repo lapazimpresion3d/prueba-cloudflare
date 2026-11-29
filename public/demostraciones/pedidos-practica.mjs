@@ -60,7 +60,7 @@ function pedidoValido(p,id){
 }
 export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
   if(!admitePedidos(id,plan))throw Error("Los pedidos no están incluidos en esta demostración.");
-  const clave=PREFIJO+id;
+  const clave=PREFIJO+id+":"+plan;
   let memoria={version:1,establecimiento:id,pedidos:[]};
   function leer(){
     try{
