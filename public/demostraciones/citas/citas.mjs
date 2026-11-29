@@ -16,7 +16,7 @@ if(!negocio||!admiteCitas(id,plan)){
  $("error").textContent="Las citas no están disponibles para este negocio y plan."; $("error").hidden=false;
 }else{
  let almacen;try{almacen=sessionStorage;}catch{}
- const catalogo=personalizada?crearCatalogosLocales(almacen).leer(id):negocio.catalogo;
+ const catalogo=personalizada?crearCatalogosLocales(almacen,plan).leer(id):negocio.catalogo;
  const servicios=serviciosCita(catalogo),recursos=recursosCita(id),guardia=guardiaOperacion(id,plan,admin?q:new URLSearchParams(),localStorage),repo=limitarRepositorio(crearCitasPractica(almacen,id,plan),guardia,{cambiar:d=>permisoAgenda("citas",d)});
  const links=enlacesDemo(id,plan,personalizada),base="/demostraciones/citas/?"+new URLSearchParams({negocio:id,plan,...(personalizada?{practica:"1"}:{})});
  $("nombre").textContent=negocio.nombre;$("volver-negocio").href=links.negocio;$("volver-panel").href=links.administracion;

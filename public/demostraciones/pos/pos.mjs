@@ -17,7 +17,7 @@ const $=id=>document.getElementById(id),el=(tag,t)=>{const e=document.createElem
 const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),e=obtenerEstablecimiento(id);
 try{
  if(!admitePos(id,plan))throw Error("Punto de venta disponible en P3 y P4.");
- const store=crearPosPractica(sessionStorage,id,plan,{empresaStorage:localStorage}),catalogo=crearCatalogosLocales(sessionStorage).leer(id);
+ const store=crearPosPractica(sessionStorage,id,plan,{empresaStorage:localStorage}),catalogo=crearCatalogosLocales(sessionStorage,plan).leer(id);
  $("titulo").textContent="Punto de venta · "+e.nombre;$("volver").href=enlacesDemo(id,plan).administracion;
  const recibo=montarComprobante($("ticket-texto"),id,plan);
  let lineas=[],resumen=null;

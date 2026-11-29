@@ -40,7 +40,7 @@ const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.te
 export function montarNavegacion(){
  const q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan"),ruta=rutaModuloDemo(),activo=rutaAdmin(ruta,q.get("vista")),e=obtenerEstablecimiento(id),p=planes.find(x=>x.id===plan);if(!activo||!e||!p||!enlacesAdmin(id,plan)[activo])return;
  const main=document.querySelector("main"),header=document.querySelector("body>header");if(!main||!header)return;
- let perfil;try{perfil=crearPerfilesLocales(sessionStorage).leer(id);}catch{perfil=e;}
+ let perfil;try{perfil=crearPerfilesLocales(sessionStorage,plan).leer(id);}catch{perfil=e;}
  const shell=el("div",undefined,"admin-shell"),side=el("aside",undefined,"admin-sidebar"),nav=el("nav");nav.id="modulo-admin-nav";nav.setAttribute("aria-label","Panel administrativo");
  const img=el("img",undefined,"admin-logo");img.src=perfil.logo||logoDemo(id);img.alt="";side.append(img,el("strong",perfil.nombre),el("p",p.nombre,"admin-plan"),el("p","Modo demostración","nota"));
  const menu=el("button","Menú de administración","admin-menu-toggle");menu.type="button";menu.setAttribute("aria-controls",nav.id);

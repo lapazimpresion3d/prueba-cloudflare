@@ -57,9 +57,9 @@ test("atributos tipados e imágenes externas rechazadas",()=>{
   assert.throws(()=>validarOferta({...datos,nombre:" "},"a"));
 });
 test("almacenamiento corrupto o de otro negocio vuelve a semilla",()=>{
-  const store=almacenamiento();store.setItem("lapaz:demo:catalogo:v1:cafe-mirador",JSON.stringify({version:1,establecimiento:"barberia-elite",catalogo:[]}));
+  const store=almacenamiento();store.setItem("lapaz:demo:catalogo:v1:cafe-mirador:p1",JSON.stringify({version:1,establecimiento:"barberia-elite",catalogo:[]}));
   assert.equal(crearCatalogosLocales(store).leer("cafe-mirador").length,6);
-  store.setItem("lapaz:demo:catalogo:v1:cafe-mirador","{");
+  store.setItem("lapaz:demo:catalogo:v1:cafe-mirador:p1","{");
   assert.equal(crearCatalogosLocales(store).leer("cafe-mirador").length,6);
 });
 test("sin almacenamiento, los cambios se conservan en memoria con aviso de no persistencia",()=>{

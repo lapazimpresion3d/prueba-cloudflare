@@ -25,7 +25,7 @@ test("validación de campos e identidad inmutable",()=>{
   assert.throws(()=>validarPerfil("otro",datos));
 });
 test("almacenamiento corrupto o ajeno se descarta y copia en memoria",()=>{
-  const a=almacen(),id="cafe-mirador",key="lapaz:demo:perfil:v1:"+id;
+  const a=almacen(),id="cafe-mirador",key="lapaz:demo:perfil:v1:"+id+":p1";
   a.setItem(key,JSON.stringify({version:1,establecimiento:"barberia-elite",perfil:{}}));
   assert.equal(crearPerfilesLocales(a).leer(id).nombre,"Café Mirador");
   a.setItem(key,"{");

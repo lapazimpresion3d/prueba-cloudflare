@@ -1,0 +1,2 @@
+# Aislamiento de catálogos y perfiles
+Claves locales y cachés por negocio y paquete; el comparador utiliza un selector dinámico de paquete. Los consumidores revisados reciben el plan explícito, el portal de fidelización usa P4. Los datos históricos sin paquete se conservan sin migración automática. Se corrigen tres fallos de pruebas de la etapa operativa anterior. Pendiente CI y auditoría de consumidores restantes; no se modifica servidor ni producción.

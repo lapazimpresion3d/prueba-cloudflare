@@ -17,10 +17,10 @@ import {admitePedidos} from "./pedidos-practica.mjs";
 import {admiteCitas} from "./citas-practica.mjs";
 let almacenamiento;
 try { almacenamiento=window.sessionStorage; } catch {}
-const catalogos=crearCatalogosLocales(almacenamiento);
+const catalogos=crearCatalogosLocales(almacenamiento,()=>plan.id);
 const selectorIcono=document.getElementById("icono-perfil");
 for(const grupo of gruposIconos){const g=document.createElement("optgroup");g.label=grupo.nombre;for(const i of grupo.items)g.append(new Option(i.icono+"  "+i.etiqueta,i.icono));selectorIcono.append(g);}
-const perfiles=crearPerfilesLocales(almacenamiento);
+const perfiles=crearPerfilesLocales(almacenamiento,()=>plan.id);
 
 const $ = id=>document.getElementById(id);
 const crear=(tag,texto,clase)=>{const el=document.createElement(tag);if(texto!==undefined)el.textContent=texto;if(clase)el.className=clase;return el;};

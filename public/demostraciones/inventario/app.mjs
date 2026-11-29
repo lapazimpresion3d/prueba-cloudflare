@@ -3,7 +3,7 @@ import {centavosDesdeTexto} from "../catalogo-local.mjs";import {importe} from "
 import {nombreRolEmpleado} from "../empresa-practica.mjs";
 import {crearPosPractica} from "../pos-practica.mjs";import {estadoExistencia,motivosInventario} from "../inventario-practica.mjs";import {obtenerEstablecimiento} from "../establecimientos.mjs";import {crearCatalogosLocales,imagenOfertaSegura} from "../catalogo-local.mjs";import {enlacesDemo} from "../presentaciones.mjs";
 const $=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n;},opt=(t,v)=>new Option(t,v),q=parametrosDemo(),id=q.get("negocio"),plan=q.get("plan");
-try{const store=crearPosPractica(sessionStorage,id,plan,{empresaStorage:localStorage}),e=obtenerEstablecimiento(id),catalogo=crearCatalogosLocales(sessionStorage).leer(id),d=store.empresa();
+try{const store=crearPosPractica(sessionStorage,id,plan,{empresaStorage:localStorage}),e=obtenerEstablecimiento(id),catalogo=crearCatalogosLocales(sessionStorage,plan).leer(id),d=store.empresa();
  $("titulo").textContent="Inventario · "+e.nombre;$("volver").href=enlacesDemo(id,plan).administracion;$("sucursal").replaceChildren(...d.activas.map(s=>opt("Sucursal "+s,s)));$("sucursal").value=d.activas.includes(Number(q.get("sucursal")))?q.get("sucursal"):d.sucursal;
  const actor=()=>[Number($("sucursal").value),Number($("empleado").value)];
  function empleados(){const d=store.empresa(),s=Number($("sucursal").value);$("empleado").replaceChildren(...d.personal.flatMap((r,i)=>d.asignaciones[i]===null||d.asignaciones[i]===s?[opt("Empleado "+(i+1)+" · "+nombreRolEmpleado(d,i),i)]:[]));}

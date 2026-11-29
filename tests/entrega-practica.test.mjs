@@ -32,6 +32,6 @@ test("historial conserva tarifa y compatibilidad con pedidos anteriores",()=>{
  const p=r.crear(cat,lineas,"domicilio",d);
  assert.equal(crearPedidosPractica(a,id,"p4").leer()[0].total,12500);
  assert.equal(r.cambiar(p.folio,"recibido","preparando").entrega.envioCentavos,2500);
- const k="lapaz:demo:pedidos:v1:"+id,v=JSON.parse(m.get(k));delete v.pedidos[0].entrega;v.pedidos[0].cargo=3500;v.pedidos[0].total=13500;m.set(k,JSON.stringify(v));
+ const k="lapaz:demo:pedidos:v1:"+id+":p4",v=JSON.parse(m.get(k));delete v.pedidos[0].entrega;v.pedidos[0].cargo=3500;v.pedidos[0].total=13500;m.set(k,JSON.stringify(v));
  assert.equal(crearPedidosPractica(a,id,"p4").leer()[0].total,13500);
 });

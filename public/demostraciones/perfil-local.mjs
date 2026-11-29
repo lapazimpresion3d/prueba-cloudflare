@@ -28,25 +28,27 @@ function inicial(id){
   return {nombre:e.nombre,marca:copiar(e.marca),horario:e.horario,ubicacion:e.ubicacion,contacto:"Contacto de ejemplo · sin atención real",logo:"",portada:""};
 }
 export function perfilPlano(p){return {nombre:p.nombre,icono:p.marca.icono,color:p.marca.color,fondo:p.marca.fondo,lema:p.marca.lema,descripcion:p.marca.descripcion,horario:p.horario,ubicacion:p.ubicacion,contacto:p.contacto??"",logo:p.logo??"",portada:p.portada??""};}
-export function crearPerfilesLocales(almacen){
+export function crearPerfilesLocales(almacen,paquete="p1"){
+  const plan=()=>{const p=typeof paquete==="function"?paquete():paquete;if(!/^p[1-4]$/.test(p))throw Error("Paquete inválido.");return p;};
   const memoria=new Map();
+  const ambito=id=>id+":"+plan();
   function leer(id){
     const base=inicial(id);
-    if(memoria.has(id))return copiar(memoria.get(id));
+    if(memoria.has(ambito(id)))return copiar(memoria.get(ambito(id)));
     let perfil=base;
     try{
-      const raw=almacen?.getItem(prefijo+id);
+      const raw=almacen?.getItem(prefijo+ambito(id));
       if(raw&&raw.length<=220000){
         const v=JSON.parse(raw);
         if(v.version===1&&v.establecimiento===id)perfil=validarPerfil(id,perfilPlano(v.perfil));
       }
     }catch{}
-    memoria.set(id,perfil);return copiar(perfil);
+    memoria.set(ambito(id),perfil);return copiar(perfil);
   }
   function guardar(id,datos){
     const perfil=validarPerfil(id,datos);
-    memoria.set(id,perfil);
-    try{if(!almacen)return false;almacen.setItem(prefijo+id,JSON.stringify({version:1,establecimiento:id,perfil}));return true;}catch{return false;}
+    memoria.set(ambito(id),perfil);
+    try{if(!almacen)return false;almacen.setItem(prefijo+ambito(id),JSON.stringify({version:1,establecimiento:id,perfil}));return true;}catch{return false;}
   }
   function restaurar(id){return guardar(id,perfilPlano(inicial(id)));}
   return {leer,guardar,restaurar};

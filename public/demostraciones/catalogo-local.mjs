@@ -59,12 +59,14 @@ function semilla(id){
   if(!e)throw Error("Establecimiento desconocido.");
   return e;
 }
-export function crearCatalogosLocales(almacen) {
+export function crearCatalogosLocales(almacen,paquete="p1") {
+  const plan=()=>{const p=typeof paquete==="function"?paquete():paquete;if(!/^p[1-4]$/.test(p))throw Error("Paquete inválido.");return p;};
   const memoria=new Map();
-  const key=id=>PREFIJO+id;
+  const ambito=id=>id+":"+plan();
+  const key=id=>PREFIJO+ambito(id);
   function leer(id){
     const e=semilla(id);
-    if(memoria.has(id))return copiar(memoria.get(id));
+    if(memoria.has(ambito(id)))return copiar(memoria.get(ambito(id)));
     let lista=null;
     try{
       const raw=almacen?.getItem(key(id));
@@ -82,11 +84,11 @@ export function crearCatalogosLocales(almacen) {
     }catch{lista=null;}
     if(lista){try{validarTamanoCatalogo(lista);}catch{lista=null;}}
     if(!lista)lista=copiar(e.catalogo);
-    memoria.set(id,lista);return copiar(lista);
+    memoria.set(ambito(id),lista);return copiar(lista);
   }
   function guardar(id,lista){
     validarTamanoCatalogo(lista);
-    memoria.set(id,copiar(lista));
+    memoria.set(ambito(id),copiar(lista));
     try{
       if(!almacen) return false;
       almacen.setItem(key(id),JSON.stringify({version:1,establecimiento:id,catalogo:lista}));
