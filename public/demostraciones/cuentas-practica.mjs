@@ -12,5 +12,5 @@ export function consumoCuenta(c,pedidos){
 }
 export function enlaceComanda(c,plan,origen="mesero"){
  if(!cuentaIdValida(c.cuenta_id)||!admiteCuentas("taqueria-el-comal",plan)||!["mesero","cliente"].includes(origen))throw Error("Cuenta inválida.");
- return "/demostraciones/negocio/?"+new URLSearchParams({negocio:"taqueria-el-comal",plan,mesa:c.mesa,cuenta:c.cuenta_id,captura:origen});
+ return "/taqueria-el-comal?"+new URLSearchParams({plan,mesa:c.mesa,cuenta:c.cuenta_id,captura:origen});
 }

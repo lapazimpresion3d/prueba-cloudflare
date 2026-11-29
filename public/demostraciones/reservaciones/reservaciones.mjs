@@ -1,4 +1,4 @@
-import {parametrosDemo} from "../contexto-ruta.mjs";
+import {parametrosDemo,urlClienteAmigable,urlAdminAmigable} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
 import {admiteMesas,mesasComal,horariosMesa,validarReserva,crearReservasLocales,estadosReserva,transicionesReserva,relojLocal,sumarDias,horaCita,enlaceMesa} from "../mesas-practica.mjs";
@@ -34,14 +34,14 @@ else{
  $("identidad").replaceChildren(new Option("Selecciona un cliente",""),...clientesDemo.map(c=>new Option(c.nombre,c.id)));
  $("nota").replaceChildren(...notasCitaDemo.map(n=>new Option(n.nombre,n.id)));
  const hoy=relojLocal().fecha;$("fecha").min=hoy;$("fecha").max=sumarDias(hoy,14);$("fecha").value=hoy;
- if(admin)for(const m of mesasComal){const card=el("article"),a=el("a","Abrir menú de "+m.nombre);a.href=enlaceMesa(location.origin,plan,m.id);card.append(el("h3",m.nombre),el("p","Capacidad: "+m.capacidad+" personas"),a);if(plan==="p4"&&location.origin==="https://desarrollo-taqueria-el-comal.lapazimpresion3d.workers.dev"){const img=el("img");img.src=qrMesa(m.id);img.alt="QR de "+m.nombre;const dl=el("a","Guardar QR SVG");dl.href=img.src;dl.download="el-comal-mesa-"+m.id+".svg";card.append(img,dl);}else card.append(el("p","QR imprimible disponible en el Preview P4. En este entorno usa el enlace."));$("qr-lista").append(card);}
+ if(admin)for(const m of mesasComal){const card=el("article"),a=el("a","Abrir menú de "+m.nombre);a.href=enlaceMesa(location.origin,plan,m.id);card.append(el("h3",m.nombre),el("p","Capacidad: "+m.capacidad+" personas"),a);if(plan==="p4"){const img=el("img");img.src=qrMesa(m.id,location.origin);img.alt="QR de "+m.nombre;const dl=el("a","Guardar QR SVG");dl.href=img.src;dl.download="el-comal-mesa-"+m.id+".svg";card.append(img,dl);}else card.append(el("p","QR imprimible disponible en P4. En este paquete usa el enlace."));$("qr-lista").append(card);}
  function render(){
   const lr=copiaLocal(),r=servidor?remotas:lr;
   $("modo").textContent=textoDemostracion({ocupado:bloqueado,verificado:configurado!==null,servidor,locales:lr.length});
   $("num-local").textContent=String(lr.length);$("num-remoto").textContent=totalRemoto===null?"—":String(totalRemoto);
   $("remoto").disabled=bloqueado||!!pendiente||configurado!==true;$("local").disabled=bloqueado||!!pendiente;$("actualizar").disabled=bloqueado;
   $("descartar").hidden=!pendiente||admin;$("descartar").disabled=bloqueado;
-  $("cambiar-vista").href=base+(admin?"":"&vista=empresa")+"&origen="+(servidor?"servidor":"local");
+  $("cambiar-vista").href=(admin?urlClienteAmigable(base+"&origen="+(servidor?"servidor":"local")):urlAdminAmigable(base+"&vista=empresa&origen="+(servidor?"servidor":"local")));
   const lista=r.filter(x=>!admin||!$("filtro").value||x.fecha===$("filtro").value);
   $("lista").replaceChildren(...lista.map(c=>{const a=el("article"),d=c.datosCliente; a.append(el("h3","Mesa "+c.mesa+" · "+c.personas+" personas"),el("p",c.fecha+" · "+horaCita(c.inicio)+"–"+horaCita(c.fin)),el("p",estadosReserva[c.estado]),el("p",d.cliente.nombre+" · "+d.cliente.telefono),el("p",d.nota),el("p","Folio: "+c.solicitud));const acciones=el("div");acciones.className="acciones-demo";for(const destino of transicionesReserva(c.estado).filter(x=>(admin||x==="cancelada")&&guardia.permite(permisoAgenda("mesas",x)))){const b=el("button",({confirmada:"Confirmar",atendida:"Marcar atendida",cancelada:"Cancelar",no_asistio:"No asistió"})[destino]);b.disabled=bloqueado||servidor&&!validas;b.type="button";b.addEventListener("click",async()=>{if(bloqueado)return;if(destino==="cancelada"&&!confirm("¿Cancelar esta reservación?"))return;bloqueado=true;render();try{if(servidor){await api("reservaciones?"+apiq,"PATCH",{solicitud:c.solicitud,esperado:c.estado,destino});await leerRemotas();}else repo.cambiar(c.solicitud,c.estado,destino);aviso("Reservación actualizada.");}catch(e){aviso(e.message);}finally{bloqueado=false;render();}});acciones.append(b);}a.append(acciones);return a;}));
   if(!lista.length)$("lista").append(el("p",servidor&&!validas?"Agenda remota no verificada.":"Sin reservaciones con estos filtros."));

@@ -1,0 +1,2 @@
+# 52.T.8j.3 — Enlaces y QR
+Enlaces públicos y administración centralizados en enlacesDemo; rutas técnicas preservadas para resolución y compatibilidad. Nuevos QR de mesa P4 generados localmente con el origen actual y URL amigable. Los PNG existentes no se modifican. Citas y reservas de mesa públicas tienen rutas propias. Los QR turísticos siguen siendo códigos de verificación local y no URLs: se preserva formato y validez. Pendiente revisión integral de enlaces secundarios y pruebas CI; no despliegue.

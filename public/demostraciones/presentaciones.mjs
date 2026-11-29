@@ -44,7 +44,7 @@ export const presentaciones={
   }
 };
 export function presentacionDe(id){return Object.hasOwn(presentaciones,id)?presentaciones[id]:null;}
-export function enlacesDemo(id,plan,practica=false){
+export function enlacesTecnicosDemo(id,plan,practica=false){
   const q=new URLSearchParams({negocio:id,plan});
   const administracion="/demostraciones/?"+q+"&vista=administracion";
   const negocio=(id==="bahia-tours"?"/demostraciones/turismo/?":"/demostraciones/negocio/?")+q+(practica?"&practica=1":"");
@@ -84,3 +84,6 @@ export function enlaceCotizacion(id,plan){if(!Object.hasOwn(girosCotizacion,id)|
 export function idPublicoDemo(id){return Object.hasOwn(planesRepresentativos,id)?(id==="auto-servicio-bahia"?"torque-automotriz":id):null;}
 export function idInternoDemo(id){const k=id==="torque-automotriz"?"auto-servicio-bahia":id;return Object.hasOwn(planesRepresentativos,k)?k:null;}
 export function enlacesPublicosDemo(id,plan){const k=idInternoDemo(id);if(!k||!Object.hasOwn(slugsCotizacion,plan))return null;const ruta="/"+idPublicoDemo(k),q="?plan="+plan;return {negocio:ruta+q,administracion:ruta+"/panel"+q};}
+
+// Enlaces de presentación: las rutas técnicas se reservan para compatibilidad interna.
+export function enlacesDemo(id,plan,practica=false){const l=enlacesPublicosDemo(id,plan);if(!l)return enlacesTecnicosDemo(id,plan,practica);return {...l,negocio:l.negocio+(practica?"&practica=1":""),comparador:enlacesTecnicosDemo(id,plan).comparador};}

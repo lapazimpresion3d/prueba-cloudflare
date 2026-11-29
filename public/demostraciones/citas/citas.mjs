@@ -1,4 +1,4 @@
-import {parametrosDemo} from "../contexto-ruta.mjs";
+import {parametrosDemo,urlClienteAmigable,urlAdminAmigable} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
 import {clientesDemo,notasCitaDemo,seleccionCita} from "../clientes-practica.mjs";
@@ -20,7 +20,7 @@ if(!negocio||!admiteCitas(id,plan)){
  const servicios=serviciosCita(catalogo),recursos=recursosCita(id),guardia=guardiaOperacion(id,plan,admin?q:new URLSearchParams(),localStorage),repo=limitarRepositorio(crearCitasPractica(almacen,id,plan),guardia,{cambiar:d=>permisoAgenda("citas",d)});
  const links=enlacesDemo(id,plan,personalizada),base="/demostraciones/citas/?"+new URLSearchParams({negocio:id,plan,...(personalizada?{practica:"1"}:{})});
  $("nombre").textContent=negocio.nombre;$("volver-negocio").href=links.negocio;$("volver-panel").href=links.administracion;
- $("cambiar-vista").href=admin?base:base+"&vista=agenda";$("cambiar-vista").textContent=admin?"Probar como cliente":"Abrir agenda del encargado";
+ $("cambiar-vista").href=admin?urlClienteAmigable(base):urlAdminAmigable(base+"&vista=agenda");$("cambiar-vista").textContent=admin?"Probar como cliente":"Abrir agenda del encargado";
  $("reservar").hidden=admin;$("filtros").hidden=!admin;$("resumen-agenda").hidden=!admin;$("restaurar").hidden=!admin;$("titulo-listado").textContent=admin?"Agenda de citas":"Mis citas";
  const aviso=s=>{$("aviso").textContent=s;};
  $("cliente-cita").replaceChildren(new Option("Selecciona un cliente",""),...clientesDemo.map(x=>new Option(x.nombre,x.id)));
@@ -52,8 +52,8 @@ if(!negocio||!admiteCitas(id,plan)){
   $("citas-locales").textContent="Ver agenda local";
   $("activar-citas").textContent="Consultar agenda de la sesión compartida";
   const origen="&origen="+(servidor?"servidor":"local");
-  $("cambiar-vista").href=base+(admin?"":"&vista=agenda")+origen;
-  $("ir-agenda").href=base+"&vista=agenda"+origen;
+  $("cambiar-vista").href=admin?urlClienteAmigable(base+origen):urlAdminAmigable(base+"&vista=agenda"+origen);
+  $("ir-agenda").href=urlAdminAmigable(base+"&vista=agenda"+origen);
   $("citas-locales").disabled=comprobando||ocupado||creando||!!pendiente||!servidor;
   $("restaurar").hidden=!admin||servidor;
   $("descartar-cita").hidden=!pendiente||admin;

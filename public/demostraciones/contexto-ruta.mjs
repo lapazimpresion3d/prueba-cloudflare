@@ -5,13 +5,14 @@ export const modulosAmigables=Object.freeze({
  "economia-turismo":["economia-turismo"],"rentabilidad-turismo":["rentabilidad-turismo"],"abordaje":["abordaje"],"calendario":["calendario"],"salidas":["salidas"],"experiencias":["experiencias"],"suscripcion":["suscripcion"],"soporte":["soporte"],"auditoria":["auditoria"],"alertas":["alertas"],"reportes":["reportes"],"clientes":["clientes"],"fidelizacion":["fidelizacion"],"cotizaciones":["cotizaciones"],"pos":["pos"],"caja":["caja"],"compras":["compras"],"recetas":["recetas"],"inventario":["inventario"],"almacen":["almacen"],"comprobantes":["comprobantes"],"pedidos":["pedidos"],"cuentas":["cuentas"],"terminales":["terminales"]
 });
 export function contextoRuta(url){
- const u=new URL(url,"https://demo.invalid"),m=/^\/([a-z0-9-]+)(\/panel(?:\/([a-z0-9-]+))?)?\/?$/.exec(u.pathname);
+ const u=new URL(url,"https://demo.invalid"),m=/^\/([a-z0-9-]+)(?:(\/panel)(?:\/([a-z0-9-]+))?|\/(citas|reservar-mesa))?\/?$/.exec(u.pathname);
  if(!m)return null;
  const id=idInternoDemo(m[1]);if(!id)return null;
  const q=u.searchParams;
  if(["plan","negocio","vista"].some(k=>q.getAll(k).length>1))return null;
  const plan=q.get("plan")??planesRepresentativos[id],admin=!!m[2],slug=m[3]??null;
- const modulo=slug?(slug==="reservaciones"&&id==="bahia-tours"?["pasajeros"]:Object.hasOwn(modulosAmigables,slug)?modulosAmigables[slug]:null):null;
+ const cliente=m[4]??null;
+ const modulo=cliente?[cliente==="citas"?"citas":"reservaciones"]:slug?(slug==="reservaciones"&&id==="bahia-tours"?["pasajeros"]:Object.hasOwn(modulosAmigables,slug)?modulosAmigables[slug]:null):null;
  if(slug&&!modulo)return null;
  if(!/^p[1-4]$/.test(plan)||q.has("negocio")&&q.get("negocio")!==id||q.has("vista")&&q.get("vista")!==(modulo?modulo[1]:admin?"administracion":"negocio"))return null;
  const params=new URLSearchParams(q);params.set("negocio",id);params.set("plan",plan);if(modulo){if(modulo[1])params.set("vista",modulo[1]);else params.delete("vista");}else if(admin)params.set("vista","administracion");else params.delete("vista");
@@ -35,4 +36,12 @@ export function urlAdminAmigable(url,origen="https://demo.invalid"){
  }
  if(slug==null)return url;
  q.delete("negocio");q.delete("vista");return "/"+publico+"/panel"+(slug?"/"+slug:"")+"?"+q+u.hash;
+}
+
+export function urlClienteAmigable(url,origen="https://demo.invalid"){
+ const u=new URL(url,origen),q=u.searchParams;if(u.origin!==origen)return url;
+ const ruta=u.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,""),id=q.get("negocio"),plan=q.get("plan"),publico=idPublicoDemo(id);
+ if(!publico||!/^p[1-4]$/.test(plan)||q.getAll("negocio").length!==1||q.getAll("plan").length!==1||q.has("vista"))return url;
+ const slug=ruta==="/demostraciones/citas"?"citas":ruta==="/demostraciones/reservaciones"?"reservar-mesa":null;
+ if(!slug)return url;q.delete("negocio");return "/"+publico+"/"+slug+"?"+q+u.hash;
 }

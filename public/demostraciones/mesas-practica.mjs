@@ -25,7 +25,7 @@ export function validarReserva(d,reservas=[],ms=Date.now()){
 }
 export function enlaceMesa(origen,plan,mesa,practica=false){
  if(!admiteMesas("taqueria-el-comal",plan)||!mesasComal.some(m=>m.id===mesa))throw Error("Mesa inválida.");
- return new URL("/demostraciones/negocio/?"+new URLSearchParams({negocio:"taqueria-el-comal",plan,mesa,...(practica?{practica:"1"}:{})}),origen).href;
+ return new URL("/taqueria-el-comal?"+new URLSearchParams({plan,mesa,...(practica?{practica:"1"}:{})}),origen).href;
 }
 export function crearReservasLocales(almacen,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
  const clave="lapaz:demo:reservas:v1:taqueria-el-comal";

@@ -16,10 +16,10 @@ test("20 combinaciones conservan negocio y plan sin compartir estado de práctic
   for(const e of establecimientos)for(const p of planes){
     const links=enlacesDemo(e.id,p.id);
     for(const link of Object.values(links)){
-      const u=new URL(link,"https://demo.example");assert.equal(u.searchParams.get("negocio"),e.id);assert.equal(u.searchParams.get("plan"),p.id);assert.equal(u.searchParams.has("practica"),false);
+      const u=new URL(link,"https://demo.example");assert.equal(u.searchParams.get("negocio")??(u.pathname.split("/")[1]==="torque-automotriz"?"auto-servicio-bahia":u.pathname.split("/")[1]),e.id);assert.equal(u.searchParams.get("plan"),p.id);assert.equal(u.searchParams.has("practica"),false);
     }
-    assert.equal(new URL(links.administracion,"https://demo.example").searchParams.get("vista"),"administracion");
-    assert.ok(links.negocio.startsWith(e.giro==="turismo"?"/demostraciones/turismo/":"/demostraciones/negocio/"));
+    assert.ok(new URL(links.administracion,"https://demo.example").pathname.endsWith("/panel"));
+    assert.ok(!links.negocio.startsWith("/demostraciones/"));
     const practica=enlacesDemo(e.id,p.id,true);
     assert.equal(new URL(practica.negocio,"https://demo.example").searchParams.get("practica"),"1");
     assert.equal(practica.administracion,links.administracion);
