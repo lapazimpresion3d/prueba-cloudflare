@@ -1,0 +1,2 @@
+# 52.T.8k.2d — Pruebas de operaciones del panel persistente
+Se amplía la prueba Chromium a escritorio y móvil con una reserva turística ficticia, formulario de soporte, regreso a la solicitud guardada, conexión local Apple, descarga ICS, boleto grupal HTML y apertura de comprobante imprimible. Se comprueba que el documento exterior no se reconstruye. Sin enviar solicitudes reales ni acceder a calendarios externos. No se certifica la impresión física; solo la apertura del documento. Pendiente ejecución CI.

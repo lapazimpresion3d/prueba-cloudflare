@@ -64,6 +64,44 @@ try{
    assert.deepEqual(errs,[]);console.log("OK navegación",viewport.width,e.id,p.id);
   }catch(err){errores.push(viewport.width+" "+e.id+" "+p.id+": "+err.message+" | "+errs.join(" | "));}finally{await ctx.close();}
  }
+
+ // Operaciones ficticias dentro del marco persistente: formulario, almacenamiento,
+ // archivos descargados y documento imprimible en pestaña separada.
+ for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+  const ctx=await browser.newContext({viewport,acceptDownloads:true}),page=await ctx.newPage();
+  try{
+   await abrir(page,"/bahia-tours?plan=p4");
+   await page.locator("#catalogo .tour").first().waitFor();
+   await page.locator("#form button[type=submit],#form button:not([type])").first().click();
+   await page.locator("#registros article").first().waitFor();
+   await page.locator("#panel-arriba").click();await esperarInicio(page);
+   await page.locator("html[data-panel-persistente=si]").waitFor();
+   await page.evaluate(()=>window.__operacionesPersistentes=1);
+   const marco=page.frameLocator(".demo-panel-marco iframe");
+   const ir=async id=>{await menu(page,"#admin-menu");await page.locator("#"+id).click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();};
+   await ir("admin-soporte");await marco.locator("#nueva summary").click();
+   await marco.locator('[name="titulo"]').fill("Prueba persistente de formulario");
+   await marco.locator('[name="categoria"]').selectOption("ayuda");
+   await marco.locator('[name="modulo"]').selectOption({label:"General"});
+   await marco.locator('[name="impacto"]').selectOption("bajo");
+   await marco.locator('[name="descripcion"]').fill("Solicitud ficticia de prueba automatizada.");
+   await marco.getByRole("button",{name:"Registrar solicitud"}).click();
+   await marco.locator("#lista summary").filter({hasText:"Prueba persistente de formulario"}).waitFor();
+   await ir("admin-calendario");await marco.locator("#proveedor").selectOption("apple");
+   await marco.locator("#conectar").click();await marco.locator("#sync").click();
+   assert.match(await marco.locator("#estado").textContent(),/Apple Calendar.*Conectado/);
+   const archivo=page.waitForEvent("download");await marco.locator("#exportar-ics").click();
+   const ics=await archivo;assert.match(ics.suggestedFilename(),/\.ics$/);assert.equal(await ics.failure(),null);
+   await ir("admin-turismo");const boleto=page.waitForEvent("download");
+   await marco.getByRole("button",{name:"Boleto grupal QR"}).first().click();
+   const html=await boleto;assert.match(html.suggestedFilename(),/-grupo\.html$/);assert.equal(await html.failure(),null);
+   const popup=page.waitForEvent("popup");await marco.getByRole("button",{name:"Abrir comprobante para imprimir"}).first().click();
+   const comprobante=await popup;await comprobante.waitForLoadState("domcontentloaded");assert.match(await comprobante.locator("body").innerText(),/Bahía Tours/i);await comprobante.close();
+   await ir("admin-soporte");await marco.locator("#lista summary").filter({hasText:"Prueba persistente de formulario"}).waitFor();
+   assert.equal(await page.evaluate(()=>window.__operacionesPersistentes),1);
+   console.log("OK operaciones persistentes",viewport.width);
+  }catch(err){errores.push("Operaciones persistentes "+viewport.width+": "+err.message);}finally{await ctx.close();}
+ }
  // Una visita por ruta administrativa distinta, respetando negocio y plan compatibles.
  const vistos=new Set();
  const ctx2=await browser.newContext({viewport:{width:1280,height:900}});
