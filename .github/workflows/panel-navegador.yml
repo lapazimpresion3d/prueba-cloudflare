@@ -23,10 +23,11 @@ jobs:
           node tests/browser-panel.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-estabilidad.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-escaparate.mjs || { cat /tmp/demos-worker.log; exit 1; }
+          node tests/browser-rendimiento.mjs || { cat /tmp/demos-worker.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: revision-visual-52t8g
+          name: revision-visual-y-rendimiento-52t9
           path: evidencia-visual/
           if-no-files-found: warn
           retention-days: 7
