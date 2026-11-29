@@ -1,0 +1,2 @@
+# 52.T.8j.4 — Validación integral
+La etapa anterior detectó cinco aserciones que aún exigían enlaces técnicos. Se actualizan para comprobar equivalencia real entre URL pública y destino interno. Se incorpora matriz HTTP de 48 entradas y herramientas autorizadas, rechazo de rutas no disponibles, y pruebas Chromium de acceso directo y recarga por módulo, además de las existentes de navegación y operaciones. Pendiente CI, escaneo físico y revisión del entorno publicado. Sin despliegue.

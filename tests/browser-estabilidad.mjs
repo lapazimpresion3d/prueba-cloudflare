@@ -1,3 +1,4 @@
+import {urlAdminAmigable,contextoRuta} from "../public/demostraciones/contexto-ruta.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {establecimientos} from "../public/demostraciones/establecimientos.mjs";
@@ -108,10 +109,10 @@ try{
  try{const page=await ctx2.newPage();
   for(const e of establecimientos)for(const p of planes)for(const url of Object.values(enlacesAdmin(e.id,p.id))){
    const u=new URL(url,base),key=u.pathname+"?vista="+(u.searchParams.get("vista")||"");if(u.pathname==="/demostraciones/"||vistos.has(key))continue;vistos.add(key);
-   try{await abrir(page,url);await listo(page);console.log("OK módulo",key);}catch(err){errores.push(key+": "+err.message);}
+   try{await abrir(page,url);await listo(page);const friendly=urlAdminAmigable(url);await abrir(page,friendly);await listo(page);assert.equal(new URL(page.url()).pathname,new URL(friendly,base).pathname);await page.reload();await listo(page);assert.equal(contextoRuta(page.url()).id,e.id);console.log("OK módulo técnico, amigable y recarga",key);}catch(err){errores.push(key+": "+err.message);}
   }
   // Las rutas de cliente que comparten arranque no adquieren menú administrativo.
-  for(const [url,elemento] of [["/demostraciones/citas/?negocio=barberia-elite&plan=p2","#contenido"],["/demostraciones/reservaciones/?negocio=taqueria-el-comal&plan=p4","#contenido"]]){
+  for(const [url,elemento] of [["/demostraciones/citas/?negocio=barberia-elite&plan=p2","#contenido"],["/demostraciones/reservaciones/?negocio=taqueria-el-comal&plan=p4","#contenido"],["/barberia-elite/citas?plan=p2","#contenido"],["/taqueria-el-comal/reservar-mesa?plan=p4","#contenido"]]){
    await abrir(page,url);await page.locator("html[data-modulo-estado=listo]").waitFor();assert.equal(await page.locator(".admin-sidebar").count(),0);assert.ok(await page.locator(elemento).isVisible());
   }
  }finally{await ctx2.close();}
