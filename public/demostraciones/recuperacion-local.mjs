@@ -18,6 +18,7 @@ export function historialLocalSeguro(storage,clave,limite,validar,inicial=()=>[]
  function escribir(raw){
   decodificar(raw);
   try{storage.setItem(clave,raw);}catch{throw error("No se pudo guardar el historial de práctica.");}
+  if(rawActual()!==raw)throw error("No se pudo confirmar el historial guardado. Conserva la copia y consulta el diagnóstico.");
  }
  function guardar(doc){leerEstricto();escribir(JSON.stringify(doc));}
  function exportar(){
@@ -66,7 +67,7 @@ export function documentoLocalVolatil(storage,clave,limite,validar,inicial,envol
   if(e.estado==="no_disponible"){
    borrador={valor:normal,contenido:raw,baseConocida:borrador?.baseConocida??false,base:borrador?.base};return false;
   }
-  try{storage.setItem(clave,raw);}catch{borrador={valor:normal,contenido:raw,baseConocida:true,base:e.raw};return false;}
+  try{storage.setItem(clave,raw);if(storage.getItem(clave)!==raw)throw Error("Escritura no confirmada.");}catch{borrador={valor:normal,contenido:raw,baseConocida:true,base:e.raw};return false;}
   borrador=null;return true;
  }
  return {leer,guardar,diagnostico,exportar:seguro.exportar,validarCopia:seguro.validarCopia,recuperar:(c,a)=>{if(borrador)throw Error("Conserva o descarta el borrador antes de recuperar.");return seguro.recuperar(c,a);},

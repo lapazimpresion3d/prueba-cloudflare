@@ -14,5 +14,6 @@ export function limitarRepositorio(repo,guardia,{cambiar,cobrar}={}){
  if(typeof repo.cobrar==="function")limitado.cobrar=(...args)=>{exigir(cobrar?.(args[1]?.accion));return repo.cobrar(...args);};
  if(typeof repo.crear==="function")limitado.crear=(...args)=>{soloPropietario();return repo.crear(...args);};
  if(typeof repo.restaurar==="function")limitado.restaurar=(...args)=>{soloPropietario();return repo.restaurar(...args);};
+ if(typeof repo.recuperar==="function")limitado.recuperar=(...args)=>{soloPropietario();return repo.recuperar(...args);};
  return limitado;
 }

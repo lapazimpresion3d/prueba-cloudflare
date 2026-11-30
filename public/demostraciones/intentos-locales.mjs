@@ -32,16 +32,18 @@ export function crearIntentoLocal(storage,clave,claveBase,tieneOperacion,ejecuta
   return ejecutarPendiente();
  }
  function descartar(){const x=leer();if(!x)throw Error("No hay una operación pendiente.");if(raw(clave)!==x.s)throw Error("La solicitud cambió.");storage.removeItem(clave);if(raw(clave)!==null)throw Error("No se pudo descartar el reintento.");}
- return {estado,exigirLibre,iniciar,reintentar:ejecutarPendiente,descartar};
+ function exportar(){const s=raw(clave);if(s===null)throw Error("No hay una solicitud pendiente.");if(typeof s!=="string"||s.length>LIMITE_INTENTO)throw Error("Solicitud demasiado grande para exportar.");return {version:1,clave,contenido:s};}
+ return {estado,exigirLibre,iniciar,reintentar:ejecutarPendiente,descartar,exportar};
 }
 export function montarReintentoLocal(ancla,intento,{despues=()=>{},avisar=()=>{},permitir=()=>true}={}){
- const root=document.createElement("section"),texto=document.createElement("p"),retry=document.createElement("button"),desc=document.createElement("button");
+ const root=document.createElement("section"),texto=document.createElement("p"),retry=document.createElement("button"),desc=document.createElement("button"),copia=document.createElement("button");
  root.className="acciones-demo";root.dataset.intentoLocal="";root.setAttribute("aria-label","Recuperación de operación local");
- texto.setAttribute("role","status");retry.type=desc.type="button";retry.textContent="Reintentar operación local";desc.textContent="Descartar reintento local";
- root.append(texto,retry,desc);ancla.after(root);
- function actualizar(){const d=intento.estado();root.hidden=d.estado==="ausente";retry.disabled=desc.disabled=d.estado!=="pendiente"||!permitir();texto.textContent=d.estado==="bloqueado"?"No se puede verificar la solicitud pendiente. Conserva el almacenamiento; no inicies otra operación.":d.estado==="pendiente"?"Hay una operación local pendiente. Reintenta los datos originales o consulta el historial antes de descartarla.":"";}
+ texto.setAttribute("role","status");retry.type=desc.type=copia.type="button";retry.textContent="Reintentar operación local";desc.textContent="Descartar reintento local";
+ copia.textContent="Descargar solicitud pendiente";root.append(texto,retry,desc,copia);ancla.after(root);
+ function actualizar(){const d=intento.estado();root.hidden=d.estado==="ausente";retry.disabled=desc.disabled=d.estado!=="pendiente"||!permitir();copia.disabled=d.estado==="ausente"||!permitir();texto.textContent=d.estado==="bloqueado"?"No se puede verificar la solicitud pendiente. Conserva el almacenamiento; no inicies otra operación.":d.estado==="pendiente"?"Hay una operación local pendiente. Reintenta los datos originales o consulta el historial antes de descartarla.":"";}
  retry.onclick=()=>{try{if(!permitir())throw Error("El contexto actual no permite reintentar.");const v=intento.reintentar();despues(v);}catch(e){avisar(e.message);}finally{actualizar();}};
  desc.onclick=()=>{try{if(!permitir()||!confirm("¿Descartar el reintento local? Una operación ya registrada seguirá en el historial. Consulta antes de iniciar otra."))return;intento.descartar();avisar("Reintento descartado; no se modificó el historial.");}catch(e){avisar(e.message);}finally{actualizar();}};
+ copia.onclick=()=>{try{if(!permitir())throw Error("El contexto actual no permite exportar.");const v=intento.exportar(),url=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=v.clave.replace(/[^a-zA-Z0-9_-]/g,"-").slice(0,140)+".json";document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}avisar("Descarga solicitada. Comprueba que se guardó. No se modificó la operación pendiente.");}catch(e){avisar(e.message);}finally{actualizar();}};
  window.addEventListener("focus",actualizar);window.addEventListener("pageshow",actualizar);window.addEventListener("online",actualizar);actualizar();
  return {actualizar,iniciar(datos){try{return intento.iniciar(datos);}finally{actualizar();}},exigirLibre:intento.exigirLibre};
 }

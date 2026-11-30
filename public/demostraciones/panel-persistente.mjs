@@ -135,7 +135,7 @@ export function montarPanelPersistente(){
     const medir=()=>{if(turno!==generacion||fallido)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(turno!==generacion||fallido)return;const contenido=doc.querySelector("main");if(!contenido)return;const r=contenido.getBoundingClientRect();const h=Math.max(560,Math.ceil(r.top+Math.max(r.height,contenido.scrollHeight)+16));if(Math.abs(f.offsetHeight-h)>1)f.style.height=h+"px";});};
     const listo=()=>{
      if(turno!==generacion)return;
-     if(!resolver(href)||!mismaNavegacionPanel(href,w.location.href,location.origin,id,plan)){error("El contexto de práctica cambió durante la carga.");return;}
+     const vigente=resolver(href);if(!vigente||!mismaNavegacionPanel(href,vigente.url.href,location.origin,id,plan)||!mismaNavegacionPanel(href,w.location.href,location.origin,id,plan)){error("El contexto de práctica cambió durante la carga.");return;}
      const html=doc.documentElement;
      if(html.dataset.moduloEstado==="error"||doc.querySelector("#arranque-panel[data-error]")){error();return;}
      if(html.dataset.moduloEstado!=="listo"&&html.dataset.demoLista!=="si")return;
@@ -167,5 +167,7 @@ export function montarPanelPersistente(){
   if(!frame&&!externo&&fase==="inicio"&&resolver(destino)){ultimoListo=new URL(urlAdminAmigable(destino,location.origin),location.origin).href;return;}
   e.preventDefault();e.stopImmediatePropagation();if(!abrir(destino)){invalidarMarco();mostrarError(actual,"La sección solicitada no está autorizada para este contexto.");}
  },true);
+ function revisarContexto(){if(!frame||fase!=="listo")return;const d=resolver(actual);if(!d||!mismaNavegacionPanel(actual,d.url.href,location.origin,id,plan)){invalidarMarco();mostrarError(actual,"El contexto de práctica cambió. La sección anterior ya no está disponible.",false);}}
+ window.addEventListener("focus",revisarContexto);window.addEventListener("storage",revisarContexto);
  window.addEventListener("popstate",()=>{if(!abrir(location.href,false)){invalidarMarco();actual=location.href;mostrarError(actual,"La dirección anterior ya no está autorizada. Regresa a una sección válida.");}});
 }
