@@ -1,6 +1,6 @@
 # 52.T.11 — Fortalecimiento de pedidos directos y entregas a domicilio
 
-Estado: planificado, no implementado. Objetivo: complementar marketplaces como Uber Eats con un canal propio de pedidos, recogida y reparto, sin prometer captación de consumidores ni una red de repartidores propia del proveedor.
+Estado: 11a auditoría documentada y pruebas base preparadas; 11b–j pendientes de implementación. Consultar docs/actualizacion-52.T.11a-auditoria-pedidos-directos.md. Objetivo: complementar marketplaces como Uber Eats con un canal propio de pedidos, recogida y reparto, sin prometer captación de consumidores ni una red de repartidores propia del proveedor.
 
 ## Secuencia de implementación
 | Etapa | Alcance | Propuesta de paquete |
