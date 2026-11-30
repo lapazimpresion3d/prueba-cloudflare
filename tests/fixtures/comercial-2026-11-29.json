@@ -1,0 +1,600 @@
+{
+  "origen": {
+    "repositorio": "lapazimpresion3d/lapazimpresion3d-web",
+    "commit": "2fc28da04382d4e840f4a65b3189001ef9914f34",
+    "archivos": [
+      "public/js/orientacion-web.js",
+      "public/js/demos-config.js",
+      "public/index.html",
+      "public/paquetes-web.html",
+      "public/cotizacion-web.html",
+      "public/js/cotizacion-web.js"
+    ]
+  },
+  "baseDemo": "https://demos.lapazimpresion3d.com",
+  "baseComercial": "https://lapazimpresion3d.com",
+  "publicacion": {
+    "vistasPracticaPublicas": true,
+    "verificadas": [],
+    "generalesVerificadas": {
+      "galeria": false,
+      "comparador": false
+    }
+  },
+  "planes": [
+    {
+      "id": "p1",
+      "slug": "presencia-digital",
+      "nombre": "Presencia digital",
+      "implementacion": 75000,
+      "mensualidad": 14900,
+      "limites": [
+        1,
+        1
+      ],
+      "funciones": [
+        "Página comercial personalizada",
+        "Información de contacto y horarios",
+        "Página bilingüe",
+        "Menú digital",
+        "Catálogo de productos y servicios",
+        "Panel privado de administración",
+        "Pedidos por WhatsApp"
+      ]
+    },
+    {
+      "id": "p2",
+      "slug": "negocio-interactivo",
+      "nombre": "Negocio interactivo",
+      "implementacion": 150000,
+      "mensualidad": 24900,
+      "limites": [
+        3,
+        1
+      ],
+      "funciones": [
+        "Página comercial personalizada",
+        "Información de contacto y horarios",
+        "Página bilingüe",
+        "Menú digital",
+        "Catálogo de productos y servicios",
+        "Panel privado de administración",
+        "Pedidos por WhatsApp",
+        "Carrito y pedidos desde la página",
+        "Pedidos para recoger o a domicilio",
+        "Pedidos desde las mesas",
+        "Seguimiento de pedidos",
+        "Gestión de clientes",
+        "Reservaciones y agenda",
+        "Calendario básico de actividades",
+        "Boletos digitales con QR",
+        "Gestión de participantes y pasajeros",
+        "Registro manual de pagos",
+        "Pantalla de cocina y comandas"
+      ]
+    },
+    {
+      "id": "p3",
+      "slug": "gestion-comercial",
+      "nombre": "Gestión comercial",
+      "implementacion": 250000,
+      "mensualidad": 34900,
+      "limites": [
+        5,
+        2
+      ],
+      "funciones": [
+        "Página comercial personalizada",
+        "Información de contacto y horarios",
+        "Página bilingüe",
+        "Menú digital",
+        "Catálogo de productos y servicios",
+        "Panel privado de administración",
+        "Pedidos por WhatsApp",
+        "Carrito y pedidos desde la página",
+        "Pedidos para recoger o a domicilio",
+        "Pedidos desde las mesas",
+        "Seguimiento de pedidos",
+        "Gestión de clientes",
+        "Reservaciones y agenda",
+        "Calendario básico de actividades",
+        "Listas de espera y control de ocupación",
+        "Boletos digitales con QR",
+        "Gestión de participantes y pasajeros",
+        "Control de asistencia y abordaje con QR",
+        "Registro manual de pagos",
+        "Punto de venta",
+        "Gestión de caja",
+        "Tickets y comprobantes",
+        "Inventario básico",
+        "Almacenes, traspasos y compras",
+        "Cotizaciones y órdenes de servicio",
+        "Pantalla de cocina y comandas",
+        "Gestión de recursos y salidas",
+        "Anticipos, saldos y devoluciones",
+        "Reportes operativos y financieros"
+      ]
+    },
+    {
+      "id": "p4",
+      "slug": "gestion-profesional",
+      "nombre": "Gestión profesional",
+      "implementacion": 350000,
+      "mensualidad": 49900,
+      "limites": [
+        10,
+        3
+      ],
+      "funciones": [
+        "Página comercial personalizada",
+        "Información de contacto y horarios",
+        "Página bilingüe",
+        "Menú digital",
+        "Catálogo de productos y servicios",
+        "Panel privado de administración",
+        "Pedidos por WhatsApp",
+        "Carrito y pedidos desde la página",
+        "Pedidos para recoger o a domicilio",
+        "Pedidos desde las mesas",
+        "Seguimiento de pedidos",
+        "Gestión de clientes",
+        "Reservaciones y agenda",
+        "Calendario básico de actividades",
+        "Calendario avanzado y conflictos externos",
+        "Listas de espera y control de ocupación",
+        "Boletos digitales con QR",
+        "Gestión de participantes y pasajeros",
+        "Control de asistencia y abordaje con QR",
+        "Registro manual de pagos",
+        "Punto de venta",
+        "Gestión de caja",
+        "Tickets y comprobantes",
+        "Inventario avanzado",
+        "Almacenes, traspasos y compras",
+        "Recetas e insumos",
+        "Cotizaciones y órdenes de servicio",
+        "Pantalla de cocina y comandas",
+        "Gestión de recursos y salidas",
+        "Anticipos, saldos y devoluciones",
+        "Reportes operativos y financieros",
+        "Reportes avanzados",
+        "Costos y rentabilidad",
+        "Intermediarios y comisiones",
+        "Promociones y fidelización",
+        "Alertas y automatizaciones",
+        "Personal, sucursales y permisos"
+      ]
+    }
+  ],
+  "negocios": [
+    {
+      "id": "cafe-mirador",
+      "representativo": "p1",
+      "giro": "cafeteria"
+    },
+    {
+      "id": "barberia-elite",
+      "representativo": "p2",
+      "giro": "barberia"
+    },
+    {
+      "id": "torque-automotriz",
+      "representativo": "p3",
+      "giro": "taller"
+    },
+    {
+      "id": "mundo-mascotas",
+      "representativo": "p3",
+      "giro": "mascotas"
+    },
+    {
+      "id": "bahia-tours",
+      "representativo": "p4",
+      "giro": "turismo"
+    },
+    {
+      "id": "taqueria-el-comal",
+      "representativo": "p4",
+      "giro": "restaurante"
+    }
+  ],
+  "funciones": {
+    "Página comercial personalizada": {
+      "estado": "alcance_comercial",
+      "giros": [],
+      "minimo": 1
+    },
+    "Información de contacto y horarios": {
+      "estado": "alcance_comercial",
+      "giros": [],
+      "minimo": 1
+    },
+    "Página bilingüe": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 1
+    },
+    "Menú digital": {
+      "estado": "alcance_comercial",
+      "giros": [
+        "restaurante",
+        "cafeteria"
+      ],
+      "minimo": 1
+    },
+    "Catálogo de productos y servicios": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia",
+        "turismo",
+        "servicios"
+      ],
+      "minimo": 1
+    },
+    "Panel privado de administración": {
+      "estado": "alcance_comercial",
+      "giros": [],
+      "minimo": 1
+    },
+    "Pedidos por WhatsApp": {
+      "estado": "alcance_comercial",
+      "giros": [],
+      "minimo": 1
+    },
+    "Carrito y pedidos desde la página": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio"
+      ],
+      "minimo": 2
+    },
+    "Pedidos para recoger o a domicilio": {
+      "estado": "alcance_comercial",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio"
+      ],
+      "minimo": 2
+    },
+    "Pedidos desde las mesas": {
+      "estado": "demo",
+      "giros": [
+        "restaurante"
+      ],
+      "minimo": 2
+    },
+    "Seguimiento de pedidos": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio"
+      ],
+      "minimo": 2
+    },
+    "Gestión de clientes": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 2
+    },
+    "Reservaciones y agenda": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "barberia",
+        "taller",
+        "servicios",
+        "turismo"
+      ],
+      "minimo": 2
+    },
+    "Calendario básico de actividades": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "barberia",
+        "taller",
+        "turismo"
+      ],
+      "minimo": 2
+    },
+    "Calendario avanzado y conflictos externos": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "barberia",
+        "taller",
+        "turismo"
+      ],
+      "minimo": 4
+    },
+    "Listas de espera y control de ocupación": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 3
+    },
+    "Boletos digitales con QR": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 2
+    },
+    "Gestión de participantes y pasajeros": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 2
+    },
+    "Control de asistencia y abordaje con QR": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 3
+    },
+    "Registro manual de pagos": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio"
+      ],
+      "minimo": 2
+    },
+    "Punto de venta": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 3
+    },
+    "Gestión de caja": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia",
+        "turismo"
+      ],
+      "minimo": 3
+    },
+    "Tickets y comprobantes": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 3
+    },
+    "Inventario básico": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 3
+    },
+    "Inventario avanzado": {
+      "estado": "alcance_comercial",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 4
+    },
+    "Almacenes, traspasos y compras": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 3
+    },
+    "Recetas e insumos": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria"
+      ],
+      "minimo": 4
+    },
+    "Cotizaciones y órdenes de servicio": {
+      "estado": "demo",
+      "giros": [
+        "taller",
+        "barberia",
+        "mascotas",
+        "comercio"
+      ],
+      "minimo": 3
+    },
+    "Pantalla de cocina y comandas": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria"
+      ],
+      "minimo": 2
+    },
+    "Gestión de recursos y salidas": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 3
+    },
+    "Anticipos, saldos y devoluciones": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 3
+    },
+    "Reportes operativos y financieros": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia",
+        "turismo"
+      ],
+      "minimo": 3
+    },
+    "Reportes avanzados": {
+      "estado": "alcance_comercial",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 4
+    },
+    "Costos y rentabilidad": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 4
+    },
+    "Intermediarios y comisiones": {
+      "estado": "demo",
+      "giros": [
+        "turismo"
+      ],
+      "minimo": 4
+    },
+    "Promociones y fidelización": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia",
+        "turismo"
+      ],
+      "minimo": 4
+    },
+    "Alertas y automatizaciones": {
+      "estado": "demo",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia",
+        "turismo"
+      ],
+      "minimo": 4
+    },
+    "Personal, sucursales y permisos": {
+      "estado": "alcance_comercial",
+      "giros": [
+        "restaurante",
+        "cafeteria",
+        "mascotas",
+        "comercio",
+        "taller",
+        "barberia"
+      ],
+      "minimo": 4
+    },
+    "Cotizar integración de pagos en línea con tarjeta": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Sincronización con Google Calendar": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Integración WhatsApp Business": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Notificaciones automáticas por correo": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Google Analytics y Meta Pixel": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Mapas e integraciones de reservación": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Integraciones contables, APIs y webhooks": {
+      "estado": "externa",
+      "giros": [],
+      "minimo": null
+    },
+    "Desarrollo y personalización especial": {
+      "estado": "personalizado",
+      "giros": [],
+      "minimo": null
+    }
+  }
+}

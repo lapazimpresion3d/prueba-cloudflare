@@ -1,4 +1,7 @@
 # Integración comercial con Lapazimpresion3d
+
+## Referencia vigente de código (52.T.9g)
+Consultar [auditoría 52.T.9g](actualizacion-52.T.9g-correspondencia-comercial.md) y la instantánea comercial versionada. Prevalece sobre cifras, cinco giros y rutas propuestas históricas de abajo. No acredita publicación ni modifica contratos.
 Fecha: 2026-11-26. Coordinación entre proyectos; no modifica el sitio comercial.
 
 ## Responsabilidades
