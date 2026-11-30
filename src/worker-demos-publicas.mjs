@@ -16,7 +16,7 @@ export default {async fetch(request,env){
    return proteger(await env.ASSETS.fetch(new Request(recurso,request)));
   }
  }
- if(p.startsWith("/api/demo/")){try{return await atenderDemo(request,{},url,json)??json({error:"Ruta no disponible"},404);}catch(e){if(e instanceof ErrorSolicitud)return json({error:e.message},e.status);const incidente=incidenteSeguro("api_demo");console.error(JSON.stringify(incidente));return json({error:"Error interno de API.",incidente:incidente.id},500);}}
+ if(p.startsWith("/api/demo/")){if(["negocio","plan"].some(k=>url.searchParams.getAll(k).length>1))return json({error:"Contexto de demostración ambiguo."},400);try{return await atenderDemo(request,{},url,json)??json({error:"Ruta no disponible"},404);}catch(e){if(e instanceof ErrorSolicitud)return json({error:e.message},e.status);const incidente=incidenteSeguro("api_demo");console.error(JSON.stringify(incidente));return json({error:"Error interno de API.",incidente:incidente.id},500);}}
  if((request.method==="GET"||request.method==="HEAD")&&((p==="/demostraciones/administrador-central/gestion.mjs"||/^\/demostraciones\/(?:[a-z0-9_-]+\/)*(?:[a-z0-9_-]+(?:\.(?:html|mjs|css|webp|png|svg|jpg|jpeg|ico|woff2))?)?$/i.test(p)&&!p.toLowerCase().startsWith("/demostraciones/administrador-central"))||/^\/imagenes\/[a-z0-9_-]+\.webp$/i.test(p)))return documentoTecnicoPermitido(url)?proteger(await env.ASSETS.fetch(request)):json({error:"Ruta no disponible"},404);
  return json({error:"Ruta no disponible"},404);
 }};

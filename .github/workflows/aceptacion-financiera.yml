@@ -18,3 +18,4 @@ jobs:
           node-version: '22'
       - run: python tests/aceptacion_financiera.py
       - run: node --test tests/*.test.mjs
+      - run: node scripts/verificar-recursos-demo.mjs

@@ -20,6 +20,7 @@ jobs:
           npx wrangler dev --local --config wrangler.demos-publicas.json --ip 127.0.0.1 --port 8787 > /tmp/demos-worker.log 2>&1 &
           for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:8787/demostraciones/ejemplos/ >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:8787/demostraciones/ejemplos/ >/dev/null
+          node tests/browser-regresion-http.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-panel.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-recuperacion.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-intentos.mjs || { cat /tmp/demos-worker.log; exit 1; }

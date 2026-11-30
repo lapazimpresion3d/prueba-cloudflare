@@ -4,7 +4,10 @@ on:
   push:
     branches: [desarrollo]
     paths:
-      - 'public/imagenes/demo-*.webp'
+      - 'public/imagenes/*.webp'
+      - 'public/demostraciones/turismo/*.webp'
+      - 'public/demostraciones/identidad/*.svg'
+      - 'scripts/verificar-recursos-demo.mjs'
 permissions:
   contents: read
 jobs:
