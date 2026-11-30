@@ -1,0 +1,11 @@
+# 52.T.9e.1 — Recuperación no destructiva de pedidos y citas locales
+
+Base: d547157b1b3bd2000301e10d1f87664849a9015f. Ambas CI de base verificadas: financiera 46340452470, navegador 46340452354. Se divide 9e para no declarar cerrado el alcance total.
+
+Hallazgo: pedidos devolvía memoria anterior ante JSON inválido; citas devolvía una lista vacía; las operaciones siguientes podían reemplazar el registro dañado. POS ya rechaza buena parte de formatos inválidos; catálogo/perfil conservan caché y modo volátil, personal puede volver a semilla; el panel persistente ofrece reintento y enlace directo. Estos últimos requieren intervención separada.
+
+Cambios: módulo compartido recuperación-local.mjs; lectura tolerante compatible con vistas existentes, sin caché antigua; diagnóstico explícito ausente/válido/corrupto/no disponible; escritura y restablecimiento ordinario bloqueados si no se puede validar el registro actual; exportación selectiva de texto original (incluido corrupto dentro del límite), recuperación de una copia validada solo para la clave exacta ausente o corrupta, con copia previa del original corrupto exigida. No se sobreescribe historial válido. No se leen claves legadas ni otros planes. Límites 400000/120000 caracteres conforme a validadores existentes. Copia local no firmada: no acredita integridad criptográfica ni recuperación remota; la clave de ámbito no es autenticación. No hay garantía de atomicidad entre pestañas. No se generan copias automáticas ni se restauran datos sin acción explícita.
+
+Pruebas añadidas: corrupción posterior a carga, creación/cambio/restablecimiento bloqueados, conservación exacta del texto, recuperación de copia, negativa por plan distinto, eliminación de clave, cuota, reintento y lectura bloqueada. La interfaz aún muestra lista vacía ante corrupción por compatibilidad; los métodos de diagnóstico/exportación/recuperación aún no están expuestos en UI. No afirmar validación final de 9e.
+
+Siguiente 52.T.9e.2: catálogo/perfil y modo volátil, empresa y permisos, inventario del resto de repositorios y guardas contra sobrescrituras; después UI de diagnóstico y recuperación selectiva, reintentos de operaciones idempotentes, panel persistente, regresiones de navegador y cierre. No despliegues, cambios remotos, repositorio comercial ni precios.

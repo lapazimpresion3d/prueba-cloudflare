@@ -1,3 +1,4 @@
+import {historialLocalSeguro} from "./recuperacion-local.mjs";
 import {datosCitaDemo} from "./clientes-practica.mjs";
 // Agenda local ficticia. Nunca consulta ni modifica la agenda operativa de El Comal.
 import {obtenerEstablecimiento} from "./establecimientos.mjs";
@@ -52,17 +53,14 @@ function validaCita(c,id){
 export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
  if(!admiteCitas(id,plan))throw Error("Citas no disponibles para este negocio y plan.");
  const clave="lapaz:demo:citas:v1:"+id+":"+plan;
- function leer(){
-   try{const raw=almacen?.getItem(clave);if(!raw)return [];const v=JSON.parse(raw);
-    if(raw.length<=120000&&v.version===1&&v.establecimiento===id&&Array.isArray(v.citas)&&v.citas.length<=MAX&&new Set(v.citas.map(c=>c?.folio)).size===v.citas.length&&v.citas.every(c=>validaCita(c,id)))return copia(v.citas);
-   }catch{}return [];
- }
- function guardar(citas){
-   try{if(!almacen)throw Error("sin almacenamiento");almacen.setItem(clave,JSON.stringify({version:1,establecimiento:id,citas}));}
-   catch{throw Error("No se pudo conservar la agenda de práctica. No se guardó el cambio.");}
- }
+ const historial=historialLocalSeguro(almacen,clave,120000,v=>{
+  if(!v||v.version!==1||v.establecimiento!==id||!Array.isArray(v.citas)||v.citas.length>MAX||new Set(v.citas.map(c=>c?.folio)).size!==v.citas.length||!v.citas.every(c=>validaCita(c,id)))throw Error("Agenda inválida.");
+  return copia(v.citas);
+ });
+ const {leer,leerEstricto,diagnostico,exportar,recuperar}=historial;
+ const guardar=citas=>historial.guardar({version:1,establecimiento:id,citas});
  function crear(catalogo,datos){
-   const citas=leer(),p=serviciosCita(catalogo).find(x=>x.id===datos.servicio),slot=horariosCita(id,catalogo,citas,datos,ahora()).find(h=>h.inicio===datos.inicio);
+   const citas=leerEstricto(),p=serviciosCita(catalogo).find(x=>x.id===datos.servicio),slot=horariosCita(id,catalogo,citas,datos,ahora()).find(h=>h.inicio===datos.inicio);
    if(!p||!slot)throw Error("Horario no disponible. Selecciona otro.");
    if(citas.length>=MAX)throw Error("Límite de 60 citas de práctica. Restablece la agenda desde el panel.");
    const f="CITA-"+folio();if(!/^CITA-[a-zA-Z0-9-]{1,80}$/.test(f)||citas.some(c=>c.folio===f))throw Error("Folio inválido o repetido.");
@@ -70,9 +68,9 @@ export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=(
    guardar([c,...citas]);return copia(c);
  }
  function cambiar(folio,esperado,destino){
-   const citas=leer(),c=citas.find(x=>x.folio===folio);
+   const citas=leerEstricto(),c=citas.find(x=>x.folio===folio);
    if(!c||c.estado!==esperado||!transicionesCita(c.estado).includes(destino))throw Error("La cita cambió o la transición no está permitida.");
    c.estado=destino;c.historial.push({estado:destino,fecha:ahora()});guardar(citas);return copia(c);
  }
- return {leer,crear,cambiar,restaurar:()=>guardar([])};
+ return {leer,diagnostico,exportar,recuperar,crear,cambiar,restaurar:()=>guardar([])};
 }

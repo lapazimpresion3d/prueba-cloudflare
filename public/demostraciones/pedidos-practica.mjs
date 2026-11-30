@@ -1,3 +1,4 @@
+import {historialLocalSeguro} from "./recuperacion-local.mjs";
 import {aplicarCobro,validarCambioPedido,referenciaRepetida} from "./cobros-practica.mjs";
 import {cotizarEntregaDemo,entregaConfirmada} from "./entrega-practica.mjs";
 import {normalizarOpciones,claveLinea} from "./menu-comal-practica.mjs";
@@ -61,28 +62,16 @@ function pedidoValido(p,id){
 export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
   if(!admitePedidos(id,plan))throw Error("Los pedidos no están incluidos en esta demostración.");
   const clave=PREFIJO+id+":"+plan;
-  let memoria={version:1,establecimiento:id,pedidos:[]};
-  function leer(){
-    try{
-      const raw=almacen?.getItem(clave);
-      if(raw===null||raw===undefined){memoria={version:1,establecimiento:id,pedidos:[]};}
-      else if(raw.length<=400000){
-        const v=JSON.parse(raw);
-        if(v.version===1&&v.establecimiento===id&&Array.isArray(v.pedidos)&&v.pedidos.length<=MAX_PEDIDOS&&new Set(v.pedidos.map(p=>p?.folio)).size===v.pedidos.length&&v.pedidos.every(p=>pedidoValido(p,id)))memoria=v;
-      }
-    }catch{}
-    return copiar(memoria.pedidos);
-  }
-  function guardar(pedidos){
-    const v={version:1,establecimiento:id,pedidos};
-    try{if(!almacen)throw Error("sin almacenamiento");almacen.setItem(clave,JSON.stringify(v));}
-    catch{throw Error("El navegador no permite guardar esta práctica. No se creó ni cambió el pedido.");}
-    memoria=v;
-  }
+  const historial=historialLocalSeguro(almacen,clave,400000,v=>{
+    if(!v||v.version!==1||v.establecimiento!==id||!Array.isArray(v.pedidos)||v.pedidos.length>MAX_PEDIDOS||new Set(v.pedidos.map(p=>p?.folio)).size!==v.pedidos.length||!v.pedidos.every(p=>pedidoValido(p,id)))throw Error("Historial inválido.");
+    return copiar(v.pedidos);
+  });
+  const {leer,leerEstricto,diagnostico,exportar,recuperar}=historial;
+  const guardar=pedidos=>historial.guardar({version:1,establecimiento:id,pedidos});
   function crear(catalogo,lineas,modalidad,datosCliente,horario="actual"){
     const resumen=resumirPedidoConfirmado(id,catalogo,lineas,modalidad,datosCliente,horario,ahora());
     if(!resumen.detalle.length)throw Error("Agrega al menos un producto.");
-    const pedidos=leer();
+    const pedidos=leerEstricto();
     if(pedidos.length>=MAX_PEDIDOS)throw Error("Límite de 30 pedidos de práctica. Restablece el historial desde el panel.");
     const f="DEMO-"+folio();
     if(!/^DEMO-[a-zA-Z0-9-]{1,80}$/.test(f)||pedidos.some(p=>p.folio===f))throw Error("No se pudo asignar un folio. Intenta de nuevo.");
@@ -90,11 +79,11 @@ export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio
     guardar([p,...pedidos]);return copiar(p);
   }
   function cambiar(folio,estadoEsperado,destino){
-    const pedidos=leer(),p=pedidos.find(x=>x.folio===folio);
+    const pedidos=leerEstricto(),p=pedidos.find(x=>x.folio===folio);
     if(!p||p.estado!==estadoEsperado||!transicionesPedido(p.estado).includes(destino))throw Error("El estado cambió o la transición no está permitida.");
     validarCambioPedido(p,destino);
     p.estado=destino;p.historial.push({estado:destino,fecha:ahora()});guardar(pedidos);return copiar(p);
   }
-  function cobrar(folio,d){const pedidos=leer(),i=pedidos.findIndex(x=>x.folio===folio);if(i<0)throw Error("Pedido no encontrado.");const p=aplicarCobro(pedidos[i],d,ahora());if(referenciaRepetida(pedidos,p,p.cobro))throw Error("Este folio de transferencia ya está registrado en otro pedido.");pedidos[i]=p;guardar(pedidos);return copiar(p);}
-  return {leer,crear,cambiar,cobrar,restaurar:()=>guardar([])};
+  function cobrar(folio,d){const pedidos=leerEstricto(),i=pedidos.findIndex(x=>x.folio===folio);if(i<0)throw Error("Pedido no encontrado.");const p=aplicarCobro(pedidos[i],d,ahora());if(referenciaRepetida(pedidos,p,p.cobro))throw Error("Este folio de transferencia ya está registrado en otro pedido.");pedidos[i]=p;guardar(pedidos);return copiar(p);}
+  return {leer,diagnostico,exportar,recuperar,crear,cambiar,cobrar,restaurar:()=>guardar([])};
 }
