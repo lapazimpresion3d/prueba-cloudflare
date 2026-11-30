@@ -24,6 +24,7 @@ jobs:
           node tests/browser-recuperacion.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-intentos.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-panel-recuperacion.mjs || { cat /tmp/demos-worker.log; exit 1; }
+          node tests/browser-matriz-funcional.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-estabilidad.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-escaparate.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-rendimiento.mjs || { cat /tmp/demos-worker.log; exit 1; }
