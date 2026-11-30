@@ -13,7 +13,7 @@ async function iniciar(){
  if(v?.activa){document.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||!u.pathname.startsWith("/demostraciones/"))return;const dest=u.pathname.split("/").filter(Boolean).filter(x=>x!=="index.html").at(-1),key=rutaAdmin(dest,u.searchParams.get("vista"));if(key&&!accesoVista(v.d,v.i,key)){e.preventDefault();return;}if(key||dest==="demostraciones"){a.href=urlVista(u.pathname+u.search,v);}} ,true);}
  document.querySelector(".admin-shell>main")?.removeAttribute("aria-busy");
  prepararAccesibilidad();raiz.dataset.moduloEstado="listo";if(arranque)arranque.hidden=true;
- if(permitida&&window===window.top){const {montarPanelPersistente}=await import("./panel-persistente.mjs?v=52t9e3");montarPanelPersistente();}
+ if(permitida&&window===window.top){const {montarPanelPersistente}=await import("./panel-persistente.mjs?v=52t9e5");montarPanelPersistente();}
 }
 iniciar().catch(e=>{
  console.error("Inicio de módulo:",e);
