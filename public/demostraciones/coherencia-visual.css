@@ -1,0 +1,21 @@
+/* 52.T.9b — Capa de componentes comerciales, no sustituye la identidad de cada giro. */
+:root{--demo-shell:#202b35;--demo-ink:#263849;--demo-focus:#176e9b;--demo-border:#d8dee5;--demo-surface:#fff;--demo-control-radius:8px;--demo-card-radius:12px;--demo-control-height:44px}
+.demo-bar,.demo{background:var(--demo-shell);color:white;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px max(18px,calc((100% - 1200px)/2));font-size:.82rem;line-height:1.45}
+.demo-bar>.demo-regreso,.demo>.demo-regreso{font-weight:700;margin-inline-end:auto}
+.demo-bar #administracion-arriba,.demo #panel-arriba{display:inline-flex;align-items:center;justify-content:center;min-height:var(--demo-control-height);background:var(--demo-surface);color:var(--demo-ink);border:1px solid transparent;border-radius:var(--demo-control-radius);padding:10px 14px;text-decoration:none;font-weight:750;font-size:.875rem;text-align:center}
+.demo-bar #administracion-arriba[hidden]{display:none!important}
+.demo-bar #cotizar-paquete,.demo #cotizar-paquete{display:inline-flex;align-items:center;justify-content:center;min-height:var(--demo-control-height);padding:10px 14px;border:1px solid #ffffff70;border-radius:var(--demo-control-radius);color:white;background:transparent;font-weight:650;text-decoration:none;text-align:center;font-size:.875rem}
+.demo-bar #cotizar-paquete[hidden]{display:none!important}
+.demo-bar a:hover,.demo a:hover{text-decoration:underline}
+.demo-bar a:focus-visible,.demo a:focus-visible{outline:3px solid #f7d68b;outline-offset:3px}
+.demo-bar-enlaces{display:flex;flex-wrap:wrap;gap:8px}
+footer .aviso-imagenes-demo{font-size:.78rem;line-height:1.5;max-width:65ch}
+.modo-admin #admin-nav :is(a,button),.modo-modulo-admin .admin-sidebar nav a{border-radius:var(--demo-control-radius);min-height:42px;line-height:1.4}
+.modo-admin #admin-nav :is(a,button)[aria-current=page],.modo-admin #admin-nav button[aria-pressed=true],.modo-modulo-admin .admin-sidebar nav a[aria-current=page]{background:#e4edf4;color:#164b68;font-weight:750}
+.modo-admin #cabecera-admin,.modo-modulo-admin .admin-sidebar{border:1px solid var(--demo-border);border-radius:var(--demo-card-radius);background:var(--demo-surface)}
+:is(.modo-admin,.modo-modulo-admin) :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--demo-focus);outline-offset:3px}
+:is(.modo-admin,.modo-modulo-admin) main :where(input,select,textarea){max-width:100%}
+:is(.modo-admin,.modo-modulo-admin) main button:disabled{cursor:not-allowed}
+@media(max-width:620px){.demo-bar,.demo{padding:12px 16px;gap:10px}.demo-bar>.demo-regreso,.demo>.demo-regreso{flex-basis:100%;margin:0}.demo-bar-enlaces{margin:0;width:100%}.demo-bar-enlaces>a{flex:1 1 145px}.demo>#panel-arriba,.demo>#cotizar-paquete{flex:1 1 145px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+@media print{.demo-bar,.demo{display:none!important}}

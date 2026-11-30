@@ -1,0 +1,5 @@
+# 52.T.9b — Coherencia visual
+Se añade una capa CSS compartida para barra comercial, jerarquía de panel y cotización, foco visible, dimensiones y selección del menú administrativo, aviso de imágenes y vista móvil. Bahía Tours incorpora el regreso bilingüe al sitio comercial. No se uniforman las paletas, fotografías, tipografía de marca ni diseños de catálogo. Se amplían las pruebas de las 24 combinaciones en dos tamaños para verificar acciones y estilos calculados. La galería y configurador cargan la capa común sin alterar sus tarjetas.
+
+## Línea base 52.T.9a
+CI 46334286871 y 46334286800 aprobados. En Chromium local, 24 mediciones: listo 132–271 ms; El Comal público transfirió 1,336,806 bytes escritorio y 1,016,518 móvil, claramente por encima del resto. Mediciones sin limitación de CPU/red, no equivalen a velocidad real en teléfonos. Priorizar recursos de El Comal en 52.T.9c. No se inspeccionaron manualmente todas las capturas; pendiente revisión visual y CI del cambio actual. No despliegue.
