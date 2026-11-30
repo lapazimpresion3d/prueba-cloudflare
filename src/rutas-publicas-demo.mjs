@@ -14,9 +14,9 @@ export function destinoDemo(url){
 
 /* Aplicar la misma matriz de capacidades al documento técnico, no a sus dependencias JS/CSS. */
 export function documentoTecnicoPermitido(url){
- const m=/^\/demostraciones\/([a-z-]+)(?:\/index\.html|\/)?$/.exec(url.pathname);
+ const m=/^\/demostraciones\/([a-z-]+)(?:\/index\.html|\/)?$/i.exec(url.pathname);
  if(!m)return true;
- const modulo=m[1],admin=Object.values(modulosAmigables).some(v=>v[0]===modulo);
+ const modulo=m[1].toLowerCase(),admin=Object.values(modulosAmigables).some(v=>v[0]===modulo);
  if(!admin)return true;
  const q=url.searchParams;
  if(["negocio","plan","vista","seccion","rolVista","empleado","sucursal"].some(k=>q.getAll(k).length>1)||q.has("seccion"))return false;
