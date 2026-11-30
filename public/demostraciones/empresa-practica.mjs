@@ -53,7 +53,7 @@ function validar(c,d){
 }
 export function almacenEmpresa(c,storage){
  const seguro=historialLocalSeguro(storage,c.clave,5000000,d=>{
-  const v=validar(c,d),auditoria=d.auditoria??[];
+  const v=validar(c,d),auditoria=d.auditoria===undefined?[]:d.auditoria;
   if(!Array.isArray(auditoria)||auditoria.length>500||auditoria.some(x=>!x||typeof x.fecha!=="string"||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(x.fecha)||typeof x.modulo!=="string"))throw Error("Auditoría local dañada.");
   return {...v,auditoria};
  },()=>({...inicial(c),auditoria:[]}));
