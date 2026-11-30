@@ -1,3 +1,4 @@
+import {documentoLocalVolatil} from "./recuperacion-local.mjs";
 import {inspeccionarJpeg} from "./seguridad-imagen.mjs";
 // Módulo de práctica local: no es un repositorio SaaS ni una autorización.
 import { obtenerEstablecimiento } from "./establecimientos.mjs";
@@ -61,40 +62,21 @@ function semilla(id){
 }
 export function crearCatalogosLocales(almacen,paquete="p1") {
   const plan=()=>{const p=typeof paquete==="function"?paquete():paquete;if(!/^p[1-4]$/.test(p))throw Error("Paquete inválido.");return p;};
-  const memoria=new Map();
-  const ambito=id=>id+":"+plan();
-  const key=id=>PREFIJO+ambito(id);
-  function leer(id){
-    const e=semilla(id);
-    if(memoria.has(ambito(id)))return copiar(memoria.get(ambito(id)));
-    let lista=null;
-    try{
-      const raw=almacen?.getItem(key(id));
-      if(raw){
-        if(raw.length>310000)throw Error("Catálogo demasiado grande.");
-        const v=JSON.parse(raw);
-        if(v.version!==1||v.establecimiento!==id||!Array.isArray(v.catalogo)||v.catalogo.length>MAX)throw Error("Formato inválido.");
-        const vistos=new Set();
-        lista=v.catalogo.map(p=>{
-          if(vistos.has(p.id))throw Error("Duplicado.");
-          vistos.add(p.id);
-          return validarOferta(p,p.id,e.catalogo.find(x=>x.id===p.id));
-        });
-      }
-    }catch{lista=null;}
-    if(lista){try{validarTamanoCatalogo(lista);}catch{lista=null;}}
-    if(!lista)lista=copiar(e.catalogo);
-    memoria.set(ambito(id),lista);return copiar(lista);
+  const repos=new Map();
+  function repo(id){
+    const e=semilla(id),clave=PREFIJO+id+":"+plan();
+    if(!repos.has(clave))repos.set(clave,documentoLocalVolatil(almacen,clave,310000,v=>{
+      if(!v||v.version!==1||v.establecimiento!==id||!Array.isArray(v.catalogo)||v.catalogo.length>MAX)throw Error("Formato inválido.");
+      const vistos=new Set();
+      return validarTamanoCatalogo(v.catalogo.map(p=>{
+        if(!p||vistos.has(p.id))throw Error("Duplicado.");
+        vistos.add(p.id);return validarOferta(p,p.id,e.catalogo.find(x=>x.id===p.id));
+      }));
+    },()=>copiar(e.catalogo),catalogo=>({version:1,establecimiento:id,catalogo})));
+    return repos.get(clave);
   }
-  function guardar(id,lista){
-    validarTamanoCatalogo(lista);
-    memoria.set(ambito(id),copiar(lista));
-    try{
-      if(!almacen) return false;
-      almacen.setItem(key(id),JSON.stringify({version:1,establecimiento:id,catalogo:lista}));
-      return true;
-    }catch{return false;}
-  }
+  function leer(id){return repo(id).leer();}
+  function guardar(id,lista){validarTamanoCatalogo(lista);return repo(id).guardar(lista);}
   function crear(id,datos){
     const lista=leer(id);
     if(lista.length>=MAX)throw Error("Límite de 100 elementos de práctica.");
@@ -128,5 +110,5 @@ export function crearCatalogosLocales(almacen,paquete="p1") {
     });
     return guardar(id,lista);
   }
-  return {leer,crear,editar,eliminar,restaurar,importar};
+  return {leer,crear,editar,eliminar,restaurar,importar,diagnostico:id=>repo(id).diagnostico(),exportar:id=>repo(id).exportar(),recuperar:(id,c,a)=>repo(id).recuperar(c,a),exportarBorrador:id=>repo(id).exportarBorrador(),descartarBorrador:id=>repo(id).descartarBorrador()};
 }

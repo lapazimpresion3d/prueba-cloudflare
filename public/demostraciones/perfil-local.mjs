@@ -1,3 +1,4 @@
+import {documentoLocalVolatil} from "./recuperacion-local.mjs";
 import {iconosPerfil} from "./iconos-perfil.mjs";
 import {inspeccionarJpeg} from "./seguridad-imagen.mjs";
 // Personalización de práctica. No altera la identidad publicada ni permite URLs externas.
@@ -30,26 +31,17 @@ function inicial(id){
 export function perfilPlano(p){return {nombre:p.nombre,icono:p.marca.icono,color:p.marca.color,fondo:p.marca.fondo,lema:p.marca.lema,descripcion:p.marca.descripcion,horario:p.horario,ubicacion:p.ubicacion,contacto:p.contacto??"",logo:p.logo??"",portada:p.portada??""};}
 export function crearPerfilesLocales(almacen,paquete="p1"){
   const plan=()=>{const p=typeof paquete==="function"?paquete():paquete;if(!/^p[1-4]$/.test(p))throw Error("Paquete inválido.");return p;};
-  const memoria=new Map();
-  const ambito=id=>id+":"+plan();
-  function leer(id){
-    const base=inicial(id);
-    if(memoria.has(ambito(id)))return copiar(memoria.get(ambito(id)));
-    let perfil=base;
-    try{
-      const raw=almacen?.getItem(prefijo+ambito(id));
-      if(raw&&raw.length<=220000){
-        const v=JSON.parse(raw);
-        if(v.version===1&&v.establecimiento===id)perfil=validarPerfil(id,perfilPlano(v.perfil));
-      }
-    }catch{}
-    memoria.set(ambito(id),perfil);return copiar(perfil);
+  const repos=new Map();
+  function repo(id){
+    inicial(id);const clave=prefijo+id+":"+plan();
+    if(!repos.has(clave))repos.set(clave,documentoLocalVolatil(almacen,clave,220000,v=>{
+      if(!v||v.version!==1||v.establecimiento!==id)throw Error("Perfil inválido.");
+      return validarPerfil(id,perfilPlano(v.perfil));
+    },()=>inicial(id),perfil=>({version:1,establecimiento:id,perfil})));
+    return repos.get(clave);
   }
-  function guardar(id,datos){
-    const perfil=validarPerfil(id,datos);
-    memoria.set(ambito(id),perfil);
-    try{if(!almacen)return false;almacen.setItem(prefijo+ambito(id),JSON.stringify({version:1,establecimiento:id,perfil}));return true;}catch{return false;}
-  }
+  function leer(id){return repo(id).leer();}
+  function guardar(id,datos){return repo(id).guardar(validarPerfil(id,datos));}
   function restaurar(id){return guardar(id,perfilPlano(inicial(id)));}
-  return {leer,guardar,restaurar};
+  return {leer,guardar,restaurar,diagnostico:id=>repo(id).diagnostico(),exportar:id=>repo(id).exportar(),recuperar:(id,c,a)=>repo(id).recuperar(c,a),exportarBorrador:id=>repo(id).exportarBorrador(),descartarBorrador:id=>repo(id).descartarBorrador()};
 }

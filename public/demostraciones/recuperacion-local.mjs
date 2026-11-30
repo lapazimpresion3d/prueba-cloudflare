@@ -1,5 +1,5 @@
 // Recuperación local selectiva de historiales ficticios. No es un respaldo de servidor.
-export function historialLocalSeguro(storage,clave,limite,validar){
+export function historialLocalSeguro(storage,clave,limite,validar,inicial=()=>[]){
  const error=(mensaje)=>new Error(mensaje);
  function rawActual(){
   if(!storage||typeof storage.getItem!=="function")throw error("Almacenamiento de práctica no disponible.");
@@ -9,7 +9,7 @@ export function historialLocalSeguro(storage,clave,limite,validar){
   if(typeof raw!=="string"||raw.length>limite)throw error("Historial de práctica dañado o demasiado grande.");
   try{return validar(JSON.parse(raw));}catch{throw error("Historial de práctica dañado. Conserva una copia antes de recuperarlo.");}
  }
- function leerEstricto(){const raw=rawActual();return raw===null?[]:decodificar(raw);}
+ function leerEstricto(){const raw=rawActual();return raw===null?inicial():decodificar(raw);}
  function diagnostico(){
   let raw;try{raw=rawActual();}catch{return {estado:"no_disponible"};}
   if(raw===null)return {estado:"ausente"};
@@ -36,5 +36,36 @@ export function historialLocalSeguro(storage,clave,limite,validar){
   }
   escribir(copia.contenido);
  }
- return {leerEstricto,leer:()=>{try{return leerEstricto();}catch{return [];}},diagnostico,guardar,exportar,recuperar};
+ return {leerEstricto,leer:()=>{try{return leerEstricto();}catch{return inicial();}},diagnostico,guardar,exportar,recuperar};
+}
+
+// Documentos editables: la memoria contiene únicamente borradores no persistidos.
+// No se reintenta automáticamente una escritura que no pudo comprobar su base.
+export function documentoLocalVolatil(storage,clave,limite,validar,inicial,envolver){
+ const seguro=historialLocalSeguro(storage,clave,limite,validar);
+ const copiar=x=>JSON.parse(JSON.stringify(x));
+ let borrador=null;
+ function estado(){
+  let raw;try{if(!storage||typeof storage.getItem!=="function")throw Error();raw=storage.getItem(clave)??null;}catch{return {estado:"no_disponible"};}
+  if(raw===null)return {estado:"ausente",raw,valor:inicial()};
+  try{if(typeof raw!=="string"||raw.length>limite)throw Error();return {estado:"valido",raw,valor:validar(JSON.parse(raw))};}catch{return {estado:"corrupto",raw};}
+ }
+ const coincide=e=>!!borrador&&e.estado!=="corrupto"&&(e.estado==="no_disponible"||borrador.baseConocida&&e.raw===borrador.base);
+ function diagnostico(){const e=estado();return {estado:e.estado,borrador:borrador?(coincide(e)?"volatil":"conflicto"):"ninguno"};}
+ function leer(){const e=estado();return copiar(coincide(e)?borrador.valor:e.valor??inicial());}
+ function guardar(valor){
+  const doc=envolver(valor),raw=JSON.stringify(doc);
+  if(raw.length>limite)throw Error("El documento excede el límite de práctica.");
+  const normal=validar(JSON.parse(raw)),e=estado();
+  if(e.estado==="corrupto")throw Error("Datos de práctica dañados. Conserva una copia antes de recuperarlos.");
+  if(borrador&&!coincide(e))throw Error("El almacenamiento cambió. Conserva o descarta el borrador antes de guardar.");
+  if(e.estado==="no_disponible"){
+   borrador={valor:normal,contenido:raw,baseConocida:borrador?.baseConocida??false,base:borrador?.base};return false;
+  }
+  try{storage.setItem(clave,raw);}catch{borrador={valor:normal,contenido:raw,baseConocida:true,base:e.raw};return false;}
+  borrador=null;return true;
+ }
+ return {leer,guardar,diagnostico,exportar:seguro.exportar,recuperar:seguro.recuperar,
+  exportarBorrador:()=>borrador?{version:1,clave,contenido:borrador.contenido}:null,
+  descartarBorrador:()=>{borrador=null;}};
 }

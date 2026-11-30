@@ -12,14 +12,14 @@ export function leerDirectorio(storage,id,plan="p4"){if(!/^p[1-4]$/.test(plan))t
 export function crearDirectorio(storage,empresaStorage,id,plan,{folio=()=>crypto.randomUUID()}={}){
  if(!["p2","p3","p4"].includes(plan))throw Error("Clientes incluidos desde P2.");
  const empresa=almacenEmpresa(contextoEmpresa(id,plan),empresaStorage),key="lapaz:directorio:v1:"+id+":"+plan;
- function autorizar(s,e,p){const d=empresa.leer();if(!d.activas.includes(s)||!Number.isInteger(e)||!d.personal[e]||d.asignaciones[e]!==null&&d.asignaciones[e]!==s||!tienePermiso(d,e,p))throw Error("Acceso a clientes no autorizado.");return d.personal[e];}
+ function autorizar(s,e,p){const d=empresa.leerEstricto();if(!d.activas.includes(s)||!Number.isInteger(e)||!d.personal[e]||d.asignaciones[e]!==null&&d.asignaciones[e]!==s||!tienePermiso(d,e,p))throw Error("Acceso a clientes no autorizado.");return d.personal[e];}
  function leer(s,e){autorizar(s,e,"clientes.ver");return leerDirectorio(storage,id,plan);}
  function guardar(s,e,cliente,d){autorizar(s,e,"clientes.editar");const v=leerDirectorio(storage,id,plan),prev=v.find(x=>x.id===cliente);if(cliente&&!prev||!preferenciasCliente.includes(d.preferencia)||!notasCliente.includes(d.nota)||typeof d.activo!=="boolean")throw Error("Ficha inválida.");
  // Solo identidades ficticias, sin campos de datos personales libres.
  const nuevoId=prev?.id??"CLI-"+folio();if(!prev&&(!/^CLI-[a-zA-Z0-9-]{1,80}$/.test(nuevoId)||v.some(x=>x.id===nuevoId)||v.length>=100))throw Error("Límite o ID duplicado.");
  const n=prev??{id:nuevoId,nombre:"Cliente de ejemplo "+(v.length+1),telefono:"000 000 0000",correo:"cliente-"+(v.length+1)+"@example.invalid"};
  const x={...n,activo:d.activo,preferencia:d.preferencia,nota:d.nota};storage.setItem(key,JSON.stringify(prev?v.map(y=>y.id===cliente?x:y):[...v,x]));return copia(x);}
- return {leer,guardar,autorizar,empresa:()=>empresa.leer()};
+ return {leer,guardar,autorizar,empresa:()=>empresa.leerEstricto()};
 }
 export function fichaCliente(c,{ventas=[],cotizaciones=[],pedidos=[],citas=[],reservas=[],ahora=Date.now()}={}){
  const v=ventas.filter(x=>x.cliente===c.id),compras=v.filter(x=>x.estado==="vendido"),cot=cotizaciones.filter(x=>x.cliente===c.id),filtrar=l=>l.filter(x=>x.datosCliente?.cliente?.id===c.id),p=filtrar(pedidos),ci=filtrar(citas),re=filtrar(reservas),fechas=[...compras.map(x=>x.creado),...p.map(x=>x.creado),...ci.map(x=>x.historial?.[0]?.fecha),...re.map(x=>x.historial?.[0]?.fecha)].filter(Number.isFinite),ultima=fechas.length?Math.max(...fechas):null;

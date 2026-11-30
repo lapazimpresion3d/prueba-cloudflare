@@ -1,4 +1,5 @@
-import {cambiosEmpresa,agregarEventos,leerAuditoria,evento} from "./auditoria-practica.mjs";
+import {historialLocalSeguro} from "./recuperacion-local.mjs";
+import {cambiosEmpresa,agregarEventos,evento} from "./auditoria-practica.mjs";
 import {gruposPermisos,permisosBase,validarPermisos,validarDenegados,restringirEmpleado,permisosHeredados,permisosEmpleado} from "./permisos-practica.mjs";
 import {obtenerEstablecimiento} from "./establecimientos.mjs";
 import {planes,capacidades,limitesPlanes as limites} from "./config.mjs";
@@ -51,11 +52,16 @@ function validar(c,d){
  return {sucursal:d.sucursal,personal:[...d.personal],activas:[...activas].sort((a,b)=>a-b),asignaciones:[...asignaciones],...(denegadosIndividuales?{denegadosIndividuales}:{}),...(rolesPersonalizados.length||d.rolesPersonalizados!==undefined?{rolesPersonalizados,rolesAsignados}:{})};
 }
 export function almacenEmpresa(c,storage){
- return {
- leer(){try{const s=storage?.getItem(c.clave);return s?validar(c,JSON.parse(s)):inicial(c);}catch{return inicial(c);}},
- guardar(d){const v=validar(c,d);if(!storage)throw Error("Almacenamiento no disponible.");const anterior=this.leer();const auditoria=agregarEventos(leerAuditoria(storage,c.clave),cambiosEmpresa(anterior,v));storage.setItem(c.clave,JSON.stringify({...v,auditoria}));return v;},
- restaurar(){if(!storage)throw Error("Almacenamiento no disponible.");const v=inicial(c),anterior=this.leer();const auditoria=agregarEventos(leerAuditoria(storage,c.clave),[...cambiosEmpresa(anterior,v),evento({modulo:"Configuración",objetivo:"Restablecimiento de personal y sucursales"})]);storage.setItem(c.clave,JSON.stringify({...v,auditoria}));return v;}
- };
+ const seguro=historialLocalSeguro(storage,c.clave,5000000,d=>{
+  const v=validar(c,d),auditoria=d.auditoria??[];
+  if(!Array.isArray(auditoria)||auditoria.length>500||auditoria.some(x=>!x||typeof x.fecha!=="string"||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(x.fecha)||typeof x.modulo!=="string"))throw Error("Auditoría local dañada.");
+  return {...v,auditoria};
+ },()=>({...inicial(c),auditoria:[]}));
+ function leerEstricto(){const {auditoria,...d}=seguro.leerEstricto();return d;}
+ function persistir(v,restablecer=false){const {auditoria,...antes}=seguro.leerEstricto();const eventos=cambiosEmpresa(antes,v);if(restablecer)eventos.push(evento({modulo:"Configuración",objetivo:"Restablecimiento de personal y sucursales"}));seguro.guardar({...v,auditoria:agregarEventos(auditoria,eventos)});return v;}
+ return {leer(){try{return leerEstricto();}catch{return inicial(c);}},leerEstricto,
+  guardar:d=>persistir(validar(c,d)),restaurar:()=>persistir(inicial(c),true),
+  diagnostico:seguro.diagnostico,exportar:seguro.exportar,recuperar:seguro.recuperar};
 }
 export function montarEmpresa(root,id,plan,storage){
  const c=contextoEmpresa(id,plan),a=almacenEmpresa(c,storage);
@@ -117,4 +123,5 @@ export function montarEmpresa(root,id,plan,storage){
  $("#empresa-restaurar").onclick=()=>{if(confirm("¿Restaurar solo personal y contexto de este negocio y plan?"))try{seleccionado=null;render(a.restaurar());aviso.textContent="Contexto restaurado.";}catch(e){aviso.textContent=e.message;}};
  $("#empresa-modulos").replaceChildren(...c.modulos.map(m=>el("li",m.nombre+" — "+({disponible:"Práctica disponible",en_desarrollo:"En desarrollo",otro_plan:"Plan superior",ejemplo:"Vista previa"}[m.estadoEfectivo]))));
  render(a.leer());
+ if(["corrupto","no_disponible"].includes(a.diagnostico().estado)){aviso.textContent="No se pudo verificar la configuración de práctica. Los cambios están bloqueados; conserva los datos originales.";aviso.setAttribute("role","alert");}
 }

@@ -241,8 +241,8 @@ $("form-perfil").addEventListener("submit",e=>{
 });
 $("restaurar-perfil").addEventListener("click",()=>{
   if(!confirm("¿Restaurar la identidad original de demostración de "+negocio.nombre+"?"))return;
-  const guardado=perfiles.restaurar(negocio.id);cargarPerfil();renderPerfil();renderVista();
-  $("aviso-perfil").textContent=guardado?"Identidad original restaurada.":"Restaurada en memoria; no se conserva al recargar.";
+  try{const guardado=perfiles.restaurar(negocio.id);cargarPerfil();renderPerfil();renderVista();
+  $("aviso-perfil").textContent=guardado?"Identidad original restaurada.":"Restaurada en memoria; no se conserva al recargar.";}catch(e){$("aviso-perfil").textContent=e.message;}
 });
 function mostrarFotoProducto(){
   const img=$("prev-producto"),valor=campo("imagen").value;
@@ -275,7 +275,7 @@ $("form-oferta").addEventListener("submit",e=>{
   }catch(error){$("aviso-editor").textContent=error.message;}
 });
 $("restaurar-catalogo").addEventListener("click",()=>{
-  if(confirm("¿Restaurar el catálogo de práctica de "+negocio.nombre+"?"))trasCambio(catalogos.restaurar(negocio.id));
+  if(confirm("¿Restaurar el catálogo de práctica de "+negocio.nombre+"?"))try{trasCambio(catalogos.restaurar(negocio.id));}catch(e){$("aviso-editor").textContent=e.message;}
 });
 function rutaServidor(ruta,id=negocio.id,p=plan.id){
   return "/api/demo/"+ruta+"?"+new URLSearchParams({negocio:id,plan:p});
