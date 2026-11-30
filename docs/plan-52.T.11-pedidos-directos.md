@@ -24,3 +24,6 @@ Estado: 11a auditoría documentada y pruebas base preparadas; 11b–j pendientes
 - Antes de pagos, notificaciones o entregas reales: aislamiento remoto por comercio/paquete, autorización, consentimiento, minimización de domicilio y geolocalización, expiración, revocación, secretos en servidor, pruebas de concurrencia y recuperación.
 - No modificar main, producción, D1/R2 remotos, DNS ni repositorio comercial sin autorización específica. No activar proveedores ni contratar servicios.
 - Criterio de salida: pedido completo sin duplicados, precio y envío recalculados, disponibilidad validada, estados coherentes, permisos y recuperación, experiencia móvil, costos documentados y aceptación explícita previa a publicación.
+
+## Canales externos (ampliación de diseño)
+Separar enlace comercial a Uber Eats (sin API), Marketplace (entrada de pedidos y sincronización autorizada) y Uber Direct (cotización y logística para pedidos propios). Adaptadores opcionales por establecimiento, sin secretos en cliente, sin habilitación ni cobros. Evaluar en 11i cobertura, permisos y costos; Marketplace después de Direct si viable. No altera derechos ni precios de paquetes.

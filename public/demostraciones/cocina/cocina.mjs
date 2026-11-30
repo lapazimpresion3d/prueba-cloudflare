@@ -1,3 +1,4 @@
+import {textoRecepcion} from "../recepcion-pedidos.mjs";
 import {parametrosDemo} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoPedido} from "../guardia-operacion.mjs";
@@ -48,6 +49,7 @@ else{
     const card=el("article",undefined,"comanda");card.dataset.estado=p.estado;const estado=el("p",nombresEstado[p.estado],"estado-comanda");
     const lista=el("ul");for(const l of p.detalle){const li=el("li",l.cantidad+" × "+l.nombre);if(l.personalizacion?.length)for(const d of l.personalizacion)li.append(el("span",d));lista.append(li);}
     card.append(el("h4",g.destino),estado,el("p",p.folio,"folio"),el("p","Recibido: "+new Date(p.creado).toLocaleTimeString("es-MX")),lista);
+    if(!servidor&&textoRecepcion(p))card.append(el("p",textoRecepcion(p),"nota"));
     if(p.datosCliente?.nota&&p.datosCliente.nota!=="Sin instrucciones")card.append(el("p","Instrucciones: "+p.datosCliente.nota));
     if(mesas)card.append(el("p",nombresCobro[estadoCobro(p)]));
     for(const destino of accionesCocina(p.estado,mesas)){if(!guardia.permite(permisoPedido(destino)))continue;try{validarCambioPedido(p,destino);}catch(e){card.append(el("p",e.message,"nota"));continue;}const b=el("button",({preparando:"Iniciar preparación",listo:"Pedido listo",entregado:"Marcar entregado"})[destino]);b.type="button";b.addEventListener("click",()=>cambiar(p,destino));card.append(b);}

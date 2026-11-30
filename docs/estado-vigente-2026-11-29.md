@@ -16,3 +16,5 @@ Seis negocios × cuatro planes = 24 combinaciones y 48 entradas. Representativos
 
 ## Reglas
 Trabajar exclusivamente desarrollo en prueba-cloudflare, verificar HEAD y CI, commits pequeños con SHA esperado, no force. No cambiar main, DNS, producción, secretos, bindings, D1/R2 remotos, precios, contratos ni repositorio comercial sin nueva autorización explícita. No inventar resultados ni afirmar publicación. Mantener funciones existentes y distinguir práctica local, prueba automática, Preview y producción. Este estado prevalece sobre antecedentes antiguos.
+
+- 52.T.11b recepción local de pedidos directos implementada, sujeta a CI; 11b.2 revisión de navegador antes de 11c. Ver docs/actualizacion-52.T.11b-recepcion.md.

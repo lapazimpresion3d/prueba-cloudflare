@@ -1,3 +1,4 @@
+import {requiereRecepcion} from "./recepcion-pedidos.mjs";
 import {obtenerEstablecimiento} from "./establecimientos.mjs";
 import {capacidades} from "./config.mjs";
 export const admiteCocina=(id,plan)=>capacidades(obtenerEstablecimiento(id),plan).some(m=>m.id==="cocina"&&m.estadoEfectivo==="disponible");
@@ -11,7 +12,7 @@ export function destinoPedido(p){
  return p.modalidad==="recoger"?"Recoger en mostrador":p.modalidad==="domicilio"?"Entrega a domicilio":"Sin modalidad";
 }
 export function comandasActivas(pedidos,{mesa="",estado="",mesas=false}={}){
- return pedidos.filter(p=>activosCocina.includes(p.estado)&&(!estado||p.estado===estado)&&(!mesas||p.modalidad==="local")&&(!mesa||(mesa==="sin-mesa"?p.modalidad==="local"&&!p.datosCliente?.mesa:p.datosCliente?.mesa===mesa))).sort((a,b)=>a.creado-b.creado||a.folio.localeCompare(b.folio));
+ return pedidos.filter(p=>activosCocina.includes(p.estado)&&!requiereRecepcion(p)&&(!estado||p.estado===estado)&&(!mesas||p.modalidad==="local")&&(!mesa||(mesa==="sin-mesa"?p.modalidad==="local"&&!p.datosCliente?.mesa:p.datosCliente?.mesa===mesa))).sort((a,b)=>a.creado-b.creado||a.folio.localeCompare(b.folio));
 }
 export function agruparComandas(pedidos){
  const grupos=new Map();

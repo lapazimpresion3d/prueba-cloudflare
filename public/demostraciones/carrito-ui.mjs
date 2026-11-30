@@ -1,3 +1,4 @@
+import {textoRecepcion} from "./recepcion-pedidos.mjs";
 import {crearIntentoLocal,montarReintentoLocal,leerPendienteRemota,comprobarPendienteRemota} from "./intentos-locales.mjs";
 import {origenDemostracion,textoDemostracion} from "./modo-demostracion.mjs";
 import {estadoCobro,nombresCobro} from "./cobros-practica.mjs";
@@ -25,7 +26,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   function comprobarPendiente(){if(errorPendiente)throw Error(errorPendiente);comprobarPendienteRemota(almacen,clavePendiente,normalizarPendiente,pendiente);}
   preferencia=origenDemostracion({visita:!!visita,pendiente:!!pendiente});servidor=preferencia==="servidor";
   function guardarPendiente(p){comprobarPendiente();if(!almacen)throw Error("No se puede conservar el identificador del pedido. Habilita el almacenamiento de la pestaña.");if(p)almacen.setItem(clavePendiente,JSON.stringify(p));else almacen.removeItem(clavePendiente);pendiente=p;}
-  const intentoLocal=crearIntentoLocal(almacen,clave+":intento-local","lapaz:demo:pedidos:v1:"+datos.id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear(datos.catalogo,d.lineas,d.modalidad,d.cliente,d.horario,op,d.esperado));
+  const intentoLocal=crearIntentoLocal(almacen,clave+":intento-local","lapaz:demo:pedidos:v1:"+datos.id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear(datos.catalogo,d.lineas,d.modalidad,d.cliente,d.horario,op,d.esperado,d.recepcion??false));
   const reintentoLocal=montarReintentoLocal($("aviso-carrito"),intentoLocal,{permitir:()=>!errorPendiente&&!visita&&!pendiente&&!servidor&&!enviando,avisar:m=>aviso(m),despues:p=>{lineas=[];persistir();render();seguimiento();aviso("Pedido de práctica recuperado · "+p.folio);}});
   function guardarModo(){preferencia=servidor?"servidor":"local";try{almacen?.setItem(claveModo,preferencia);}catch{}}
   try{
@@ -158,6 +159,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
       const c=nodo("article",undefined,"pedido-resumen");
       c.append(nodo("strong",p.folio),nodo("p",nombresEstado[p.estado],"estado-pedido"+(p.estado==="listo"?" pedido-listo":"")),nodo("p",p.detalle.map(l=>l.cantidad+" × "+textoLinea(l)).join(" · ")),nodo("p","Total: "+importe(p.total)));
       if(p.datosCliente?.cliente){const d=p.datosCliente;c.append(nodo("p","Cliente: "+d.cliente.nombre),nodo("p","Pago previsto: "+d.pago.nombre+(d.mesa?" · Mesa "+d.mesa:"")));if(d.entrega)c.append(nodo("p","Entrega: "+d.entrega.calle+" · "+d.entrega.colonia));if(p.entrega)c.append(nodo("p","Envío: "+importe(p.entrega.envioCentavos)+(p.entrega.horario==="simulado"?" · Horario simulado":"")));}
+      if(!modo&&textoRecepcion(p))c.append(nodo("p",textoRecepcion(p),"nota"));
       c.append(nodo("p",nombresCobro[estadoCobro(p)]+(p.cobro?" · "+importe(p.cobro.importeCentavos):"")+" (práctica)"));
       return c;
     }));
@@ -201,7 +203,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
         const resultado=await remoto.crear(pendiente.datos);p=resultado.pedido;
         if(!p||p.solicitud!==pendiente.datos.solicitud)throw Error("No se pudo confirmar el pedido. Reintenta con el mismo identificador.");
         guardarPendiente(null);
-      }else{p=reintentoLocal.iniciar({lineas,modalidad:$("modalidad-pedido").value,cliente:clienteNuevo,horario:modoHorario(),esperado:JSON.stringify(resumenConfirmado(clienteNuevo))});guardarModo();}
+      }else{p=reintentoLocal.iniciar({lineas,modalidad:$("modalidad-pedido").value,cliente:clienteNuevo,horario:modoHorario(),esperado:JSON.stringify(resumenConfirmado(clienteNuevo)),recepcion:["recoger","domicilio"].includes($("modalidad-pedido").value)});guardarModo();}
       lineas=[];persistir();await seguimiento();aviso("Pedido de práctica "+"registrado"+". "+p.folio+" · No se envió a un negocio real.");
       $("seccion-seguimiento").scrollIntoView({block:"start"});
     }catch(e){

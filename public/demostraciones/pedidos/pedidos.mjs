@@ -1,3 +1,5 @@
+import {motivosRechazo,requiereRecepcion,textoRecepcion,detectarNuevosPedidos} from "../recepcion-pedidos.mjs";
+import {montarAvisoPedidos} from "../aviso-pedidos-ui.mjs";
 import {parametrosDemo} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoPedido} from "../guardia-operacion.mjs";
@@ -27,6 +29,7 @@ if(!negocio||!admitePedidos(id,plan)){
   $("nombre").textContent=negocio.nombre;$("volver-panel").href=links.administracion;$("ver-cliente").href=links.negocio;$("ver-practica").href=enlacesDemo(id,plan,true).negocio;
   if(id==="taqueria-el-comal"){$("filtro-mesa-campo").hidden=false;$("filtro-mesa").replaceChildren(new Option("Todas",""),...["1","2","3","4","5","6"].map(m=>new Option("Mesa "+m+(m==="6"?" (histórica)":""),m)));}
   if(id==="taqueria-el-comal"){$("reglas-entrega-empresa").hidden=false;$("horario-entrega-empresa").textContent=horarioEntregaDemo;$("zonas-entrega-empresa").replaceChildren(...zonasEntregaDemo.map(z=>el("li",z.nombre+" · Envío "+importe(z.envioCentavos)+" · Mínimo "+importe(z.minimoCentavos))));}
+  const nuevos=detectarNuevosPedidos(),avisos=montarAvisoPedidos($("estado-origen"));
   const aviso=s=>{$("aviso").textContent=s;};
   const dialogo=$("dialogo-cobro");
   $("motivo-cobro").replaceChildren(new Option("Selecciona motivo",""),...motivosAnulacion.map(x=>new Option(x,x)));
@@ -60,6 +63,7 @@ if(!negocio||!admitePedidos(id,plan)){
     const n=++generacion,modo=servidor;controles();
     let pedidos,cuentas=[],multiples=[];try{if(modo){const v=await remoto.leerEstado();pedidos=v.pedidos;cuentas=v.cuentas||[];multiples=v.multiples||[];expiraActual=v.expira;}else{pedidos=repo.leer();expiraActual=null;}}catch(e){if(n===generacion){totalRemoto=null;controles();$("pedidos").replaceChildren();$("resumen").replaceChildren();$("resumen-cobros").replaceChildren();aviso(e.message+" Actualiza para consultar los pedidos.");}return;}
     if(n!==generacion||modo!==servidor)return;if(modo)totalRemoto=pedidos.length;controles();
+    if(!modo&&repo.diagnostico().estado!=="corrupto"&&repo.diagnostico().estado!=="no_disponible")avisos.recibir(nuevos.consultar(pedidos,"local"));else nuevos.reiniciar();
     const estado=$("filtro").value,modos=modalidadesPedido(id);
     $("resumen").replaceChildren(...Object.entries(nombresEstado).map(([k,n])=>{const c=el("div",undefined,"contador-pedido");c.append(el("strong",String(pedidos.filter(p=>p.estado===k).length)),el("span",n));return c;}));
     const porCuenta=new Map(multiples.map(m=>[m.cuenta,m]));
@@ -74,9 +78,18 @@ if(!negocio||!admitePedidos(id,plan)){
       const detalle=el("ul");for(const l of p.detalle)detalle.append(el("li",l.cantidad+" × "+textoLinea(l)+" · "+importe(l.subtotal)));
       card.append(head,el("p",modos.find(m=>m.id===p.modalidad)?.nombre||"Modalidad de ejemplo"),detalle,el("p","Subtotal: "+importe(p.subtotal)+" · Entrega: "+importe(p.cargo)),el("strong","Total: "+importe(p.total)));
       if(p.datosCliente?.cliente){const d=p.datosCliente;card.append(el("p","Cliente: "+d.cliente.nombre),el("p","Teléfono: "+d.cliente.telefono),el("p","Pago previsto: "+d.pago.nombre),el("p","Instrucciones: "+d.nota));if(d.mesa)card.append(el("p","Mesa "+d.mesa));if(d.entrega)card.append(el("p","Entrega: "+d.entrega.calle+" · "+d.entrega.colonia+" · "+d.entrega.referencias));if(p.entrega)card.append(el("p","Tarifa de zona: "+importe(p.entrega.envioCentavos)+" · Mínimo: "+importe(p.entrega.minimoCentavos)+(p.entrega.horario==="simulado"?" · Horario simulado":"")));}else card.append(el("p","Pedido anterior sin datos de cliente.","nota"));
+      if(!modo&&textoRecepcion(p))card.append(el("p",textoRecepcion(p),"nota"));
+      if(!modo&&requiereRecepcion(p)&&p.estado==="recibido"){
+        const decision=el("form",undefined,"acciones-demo");decision.setAttribute("aria-label","Decisión "+p.folio);
+        const accion=el("select");accion.setAttribute("aria-label","Decisión de recepción");if(guardia.permite("pedidos.preparar"))accion.append(new Option("Aceptar","aceptar"));if(guardia.permite("pedidos.cancelar"))accion.append(new Option("Rechazar","rechazar"));
+        const minutos=el("input");minutos.type="number";minutos.min="5";minutos.max="180";minutos.step="1";minutos.value="25";minutos.setAttribute("aria-label","Minutos de preparación");
+        const motivo=el("select");motivo.setAttribute("aria-label","Motivo de rechazo");motivo.append(new Option("Selecciona motivo",""),...motivosRechazo.map(x=>new Option(x,x)));
+        const b=el("button","Confirmar decisión");b.type="submit";const ajustar=()=>{minutos.hidden=minutos.disabled=accion.value!=="aceptar";motivo.hidden=motivo.disabled=accion.value!=="rechazar";motivo.required=!motivo.disabled;minutos.required=!minutos.disabled;};accion.onchange=ajustar;ajustar();
+        if(accion.options.length){decision.append(accion,minutos,motivo,b);card.append(decision);decision.onsubmit=async e=>{e.preventDefault();if(ocupado||comprobando||servidor||dialogo.open)return;ocupado=true;try{repo.decidir(p.folio,{accion:accion.value,minutos:Number(minutos.value),motivo:motivo.value});aviso("Decisión registrada en práctica.");}catch(err){aviso(err.message);}finally{ocupado=false;await render();}};}
+      }
       const cobro=el("section",undefined,"bloque-cobro"),ec=estadoFin(p);cobro.dataset.estado=ec;cobro.append(el("h3",nombresCobro[ec]));
       if(p.cobro){const v=p.cobro;cobro.append(el("p",metodosCobroDemo[v.metodo]+" · "+importe(v.importeCentavos)),el("p",v.metodo==="efectivo"?"Recibido: "+importe(v.recibidoCentavos)+" · Cambio: "+importe(v.cambioCentavos):"Comprobante de prueba: "+v.referencia));}
-      if(guardia.permite(p.cobro?"pedidos.anular":"pedidos.cobrar")&&!porCuenta.has(p.cuenta)&&!p.cobro?.grupo&&p.estado!=="cancelado"&&(p.estado!=="entregado"||p.cuenta)&&p.total>0&&(!p.cuenta||cuentas.some(c=>c.cuenta_id===p.cuenta&&c.cerrado===null))){const b=el("button",p.cobro?"Anular registro de cobro":"Registrar cobro");b.type="button";b.addEventListener("click",()=>abrirCobro(p,p.cobro?"anular":"registrar",modo));cobro.append(b);}
+      if((modo||!requiereRecepcion(p))&&guardia.permite(p.cobro?"pedidos.anular":"pedidos.cobrar")&&!porCuenta.has(p.cuenta)&&!p.cobro?.grupo&&p.estado!=="cancelado"&&(p.estado!=="entregado"||p.cuenta)&&p.total>0&&(!p.cuenta||cuentas.some(c=>c.cuenta_id===p.cuenta&&c.cerrado===null))){const b=el("button",p.cobro?"Anular registro de cobro":"Registrar cobro");b.type="button";b.addEventListener("click",()=>abrirCobro(p,p.cobro?"anular":"registrar",modo));cobro.append(b);}
       if(p.cobro?.grupo)cobro.append(el("p","Asignación de cobro de mesa. Anula el grupo desde cuentas de mesa.","nota"));
       if(p.historialCobros?.length){const det=el("details"),log=el("ul");for(const v of p.historialCobros)log.append(el("li",(v.accion==="registrar"?"Registrado":"Anulado: "+v.motivo)+" · "+metodosCobroDemo[v.cobro.metodo]+" · "+importe(v.cobro.importeCentavos)+(v.cobro.referencia?" · "+v.cobro.referencia:"")+" · "+new Date(v.fecha).toLocaleString("es-MX")));det.append(el("summary","Historial de cobros"),log);cobro.append(det);}
       if(porCuenta.has(p.cuenta))cobro.append(el("p","Cobro por cuenta de mesa; consulta el saldo y los abonos desde Cuentas.","nota"));
@@ -84,7 +97,7 @@ if(!negocio||!admitePedidos(id,plan)){
       card.append(cobro);
       const acciones=el("div",undefined,"acciones-demo");
       const etiquetas={preparando:"Iniciar preparación",listo:"Marcar listo",entregado:"Entregar",cancelado:"Cancelar"};
-      for(const destino of transicionesPedido(p.estado)){
+      for(const destino of (!modo&&requiereRecepcion(p)?[]:transicionesPedido(p.estado))){
         if(!guardia.permite(permisoPedido(destino)))continue;const b=el("button",etiquetas[destino]);b.type="button";try{validarCambioPedido(p,destino);}catch(e){b.disabled=true;b.title=e.message;acciones.append(el("p",e.message,"nota"));}b.addEventListener("click",async()=>{
           if(comprobando||ocupado||modo!==servidor||dialogo.open||b.disabled)return;
           if(destino==="cancelado"&&!confirm("¿Cancelar este pedido?"))return;
@@ -101,7 +114,7 @@ if(!negocio||!admitePedidos(id,plan)){
   }
   $("activar-pedidos").addEventListener("click",async()=>{if(guardia.restringida||comprobando||ocupado)return;ocupado=true;controles();try{await remoto.conectar();configurado=true;servidor=true;guardarModo();aviso("Práctica en servidor activada.");}catch(e){aviso(e.message);}finally{ocupado=false;await render();}});
   $("pedidos-locales").addEventListener("click",()=>{if(comprobando||ocupado)return;servidor=false;guardarModo();aviso("Práctica local activa.");render();});
-  async function detectar(){if(!cuentaServidor){servidor=false;configurado=false;await render();return;}if(ocupado||comprobando||dialogo.open)return;comprobando=true;controles();try{const v=await detectarPedidos(remoto,{preferencia,locales:repo.leer().length,encargado:true});configurado=v.configurado;servidor=v.servidor;totalRemoto=v.estado?.pedidos.length??null;}catch(e){configurado=null;totalRemoto=null;aviso(e.message);}finally{comprobando=false;await render();}}
+  async function detectar(){if(dialogo.open||ocupado||comprobando||document.activeElement?.closest("form[aria-label^='Decisión ']"))return;if(!cuentaServidor){servidor=false;configurado=false;await render();return;}if(ocupado||comprobando||dialogo.open)return;comprobando=true;controles();try{const v=await detectarPedidos(remoto,{preferencia,locales:repo.leer().length,encargado:true});configurado=v.configurado;servidor=v.servidor;totalRemoto=v.estado?.pedidos.length??null;}catch(e){configurado=null;totalRemoto=null;aviso(e.message);}finally{comprobando=false;await render();}}
   $("filtro-cobro").addEventListener("change",()=>{if(!ocupado&&!comprobando&&!dialogo.open)render();});$("filtro").addEventListener("change",()=>{if(!ocupado&&!comprobando)render();});$("filtro-mesa").addEventListener("change",()=>{if(!ocupado&&!comprobando)render();});$("actualizar").addEventListener("click",detectar);
   $("restaurar").addEventListener("click",()=>{if(comprobando||servidor||ocupado)return;if(!confirm("¿Eliminar todos los pedidos de práctica de "+negocio.nombre+" de esta pestaña?"))return;try{repo.restaurar();aviso("Historial restablecido.");}catch(e){aviso(e.message);}render();});
   window.addEventListener("pageshow",e=>{if(e.persisted)detectar();});window.addEventListener("focus",detectar);setInterval(()=>{if(!document.hidden&&!ocupado&&!comprobando)detectar();},20000);document.title="Empresa · Administración de pedidos · "+negocio.nombre;detectar();$("contenido-pedidos").hidden=false;

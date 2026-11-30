@@ -252,3 +252,5 @@ Pagos múltiples, subcuentas, anulaciones, reasignaciones y comprobantes program
 
 ## 52.T.11 — Pedidos directos y entregas a domicilio (planificado)
 Ampliación posterior a 52.T.9 y 52.T.10. Canal propio complementario a marketplaces; avisos, preparación, pedidos programados, zonas, reparto propio, pagos, PWA, fidelización e integración logística opcional. Alcance y criterios en [docs/plan-52.T.11-pedidos-directos.md](docs/plan-52.T.11-pedidos-directos.md). No implica cambios de precio, disponibilidad comercial ni activación de servicios externos.
+
+52.T.11b recepción local implementada, pendiente de validación; siguiente 11b.2 regresión de interfaz y después 11c.

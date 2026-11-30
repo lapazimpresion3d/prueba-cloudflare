@@ -3,6 +3,7 @@ import {historialLocalSeguro} from "./recuperacion-local.mjs";
 import {aplicarCobro,validarCambioPedido,referenciaRepetida} from "./cobros-practica.mjs";
 import {cotizarEntregaDemo,entregaConfirmada} from "./entrega-practica.mjs";
 import {normalizarOpciones,claveLinea} from "./menu-comal-practica.mjs";
+import {requiereRecepcion,validarRecepcion,decidirRecepcion} from "./recepcion-pedidos.mjs";
 import {datosPedidoDemo} from "./clientes-practica.mjs";
 // Flujo de práctica exclusivamente local. No accede a /api/pedidos ni a datos reales.
 import {obtenerEstablecimiento} from "./establecimientos.mjs";
@@ -58,7 +59,7 @@ function pedidoValido(p,id){
   const modo=modalidadesPedido(id).find(m=>m.id===p.modalidad);
   const cargoValido=id==="taqueria-el-comal"&&p.modalidad==="domicilio"?(p.entrega?Number.isSafeInteger(p.entrega.envioCentavos)&&p.entrega.envioCentavos>=0&&p.cargo===p.entrega.envioCentavos&&Number.isSafeInteger(p.entrega.minimoCentavos)&&p.subtotal>=p.entrega.minimoCentavos&&p.entrega.colonia===p.datosCliente?.entrega?.colonia&&["actual","simulado"].includes(p.entrega.horario):p.cargo===3500):p.cargo===modo?.cargo;
   if(!modo||!cargoValido||p.subtotal!==p.detalle.reduce((sum,l)=>sum+l.subtotal,0)||p.total!==p.subtotal+p.cargo||!Number.isSafeInteger(p.total)||p.total>MAX_TOTAL)return false;
-  return p.historial.every((h,i)=>h&&Number.isSafeInteger(h.fecha)&&(i===0?h.estado==="recibido":transicionesPedido(p.historial[i-1].estado).includes(h.estado)))&&p.historial.at(-1).estado===p.estado;
+  return validarRecepcion(p)&&p.historial.every((h,i)=>h&&Number.isSafeInteger(h.fecha)&&(i===0?h.estado==="recibido":transicionesPedido(p.historial[i-1].estado).includes(h.estado)))&&p.historial.at(-1).estado===p.estado;
 }
 export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
   if(!admitePedidos(id,plan))throw Error("Los pedidos no están incluidos en esta demostración.");
@@ -69,8 +70,9 @@ export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio
   });
   const {leer,leerEstricto,diagnostico,exportar,validarCopia,recuperar}=historial;
   const guardar=pedidos=>historial.guardar({version:1,establecimiento:id,pedidos});
-  function crear(catalogo,lineas,modalidad,datosCliente,horario="actual",operacion,esperado){
-    const pedidos=leerEstricto(),op=operacionRegistro(pedidos,operacion,{lineas,modalidad,datosCliente,horario,esperado});
+  function crear(catalogo,lineas,modalidad,datosCliente,horario="actual",operacion,esperado,recepcion=false){
+    if(typeof recepcion!=="boolean"||recepcion&&!["recoger","domicilio"].includes(modalidad))throw Error("Recepción no aplicable.");
+    const pedidos=leerEstricto(),op=operacionRegistro(pedidos,operacion,{lineas,modalidad,datosCliente,horario,esperado,...(recepcion?{recepcion:true}:{})});
     if(op.previa)return copiar(op.previa);
     const resumen=resumirPedidoConfirmado(id,catalogo,lineas,modalidad,datosCliente,horario,ahora());
     if(esperado!==undefined&&JSON.stringify(resumen)!==esperado)throw Error("El pedido o sus precios cambiaron. Revisa la solicitud.");
@@ -78,15 +80,17 @@ export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio
     if(pedidos.length>=MAX_PEDIDOS)throw Error("Límite de 30 pedidos de práctica. Restablece el historial desde el panel.");
     const f="DEMO-"+folio();
     if(!/^DEMO-[a-zA-Z0-9-]{1,80}$/.test(f)||pedidos.some(p=>p.folio===f))throw Error("No se pudo asignar un folio. Intenta de nuevo.");
-    const p={...resumen,...op.metadatos,...(datosCliente===undefined?{}:{datosCliente:datosPedidoDemo(datosCliente,modalidad,obtenerEstablecimiento(id).giro)}),folio:f,estado:"recibido",creado:ahora(),historial:[{estado:"recibido",fecha:ahora()}]};
+    const p={...resumen,...op.metadatos,...(datosCliente===undefined?{}:{datosCliente:datosPedidoDemo(datosCliente,modalidad,obtenerEstablecimiento(id).giro)}),...(recepcion?{recepcion:{estado:"pendiente"}}:{}),folio:f,estado:"recibido",creado:ahora(),historial:[{estado:"recibido",fecha:ahora()}]};
     guardar([p,...pedidos]);return copiar(p);
   }
   function cambiar(folio,estadoEsperado,destino){
     const pedidos=leerEstricto(),p=pedidos.find(x=>x.folio===folio);
     if(!p||p.estado!==estadoEsperado||!transicionesPedido(p.estado).includes(destino))throw Error("El estado cambió o la transición no está permitida.");
+    if(requiereRecepcion(p))throw Error("Acepta o rechaza el pedido antes de cambiar su estado.");
     validarCambioPedido(p,destino);
     p.estado=destino;p.historial.push({estado:destino,fecha:ahora()});guardar(pedidos);return copiar(p);
   }
-  function cobrar(folio,d){const pedidos=leerEstricto(),i=pedidos.findIndex(x=>x.folio===folio);if(i<0)throw Error("Pedido no encontrado.");const p=aplicarCobro(pedidos[i],d,ahora());if(referenciaRepetida(pedidos,p,p.cobro))throw Error("Este folio de transferencia ya está registrado en otro pedido.");pedidos[i]=p;guardar(pedidos);return copiar(p);}
-  return {leer,diagnostico,exportar,validarCopia,recuperar,tieneOperacion:op=>leerEstricto().some(p=>p.operacionLocal===op),crear,cambiar,cobrar,restaurar:()=>guardar([])};
+  function decidir(folio,d){const pedidos=leerEstricto(),i=pedidos.findIndex(x=>x.folio===folio);if(i<0)throw Error("Pedido no encontrado.");const p=decidirRecepcion(pedidos[i],d,ahora());pedidos[i]=p;guardar(pedidos);return copiar(p);}
+  function cobrar(folio,d){const pedidos=leerEstricto(),i=pedidos.findIndex(x=>x.folio===folio);if(i<0)throw Error("Pedido no encontrado.");if(requiereRecepcion(pedidos[i]))throw Error("Acepta el pedido antes de cobrar.");const p=aplicarCobro(pedidos[i],d,ahora());if(referenciaRepetida(pedidos,p,p.cobro))throw Error("Este folio de transferencia ya está registrado en otro pedido.");pedidos[i]=p;guardar(pedidos);return copiar(p);}
+  return {leer,diagnostico,exportar,validarCopia,recuperar,tieneOperacion:op=>leerEstricto().some(p=>p.operacionLocal===op),crear,cambiar,cobrar,decidir,restaurar:()=>guardar([])};
 }

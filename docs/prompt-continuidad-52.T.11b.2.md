@@ -1,0 +1,2 @@
+# Continuidad — 52.T.11b.2
+Verificar HEAD y CI exactas, corregir fallos. Añadir prueba navegador de carrito→decisión→cocina→seguimiento, rechazo, opt-in de audio, móvil, historial y permisos. Revisar integración de canales (Uber Eats enlace/Marketplace separado de Uber Direct logística, sin activación). Después 11c pedidos programados y recompra. No modificar main, producción, comercial, precios, contratos, D1/R2, DNS ni proveedores.

@@ -11,6 +11,7 @@ export function limitarRepositorio(repo,guardia,{cambiar,cobrar}={}){
  const soloPropietario=()=>{if(guardia.restringida)throw Error("La operación corresponde al propietario o cliente de práctica con configuración válida.");};
  const limitado={...repo};
  if(typeof repo.cambiar==="function")limitado.cambiar=(...args)=>{exigir(cambiar?.(args[2]));return repo.cambiar(...args);};
+ if(typeof repo.decidir==="function")limitado.decidir=(...args)=>{exigir(args[1]?.accion==="aceptar"?"pedidos.preparar":args[1]?.accion==="rechazar"?"pedidos.cancelar":null);return repo.decidir(...args);};
  if(typeof repo.cobrar==="function")limitado.cobrar=(...args)=>{exigir(cobrar?.(args[1]?.accion));return repo.cobrar(...args);};
  if(typeof repo.crear==="function")limitado.crear=(...args)=>{soloPropietario();return repo.crear(...args);};
  if(typeof repo.restaurar==="function")limitado.restaurar=(...args)=>{soloPropietario();return repo.restaurar(...args);};
