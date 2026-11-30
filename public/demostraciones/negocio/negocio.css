@@ -129,3 +129,9 @@ body[data-estilo=mascotas]:has(.portada-practica) .hero{background:var(--hero);c
  .carrito-flotante{flex-wrap:wrap;justify-content:center}
  .carrito-flotante>span{min-width:0}
 }
+
+/* 52.T.9d.3: diagnóstico CI identifica modalidad y formulario de pedido. */
+.resumen-pedido{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+.resumen-pedido>* ,.resumen-pedido label,.datos-pedido-demo>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.resumen-pedido select,.resumen-pedido input:not([type=checkbox]){width:100%;min-width:0;max-width:100%}
+.datos-pedido-demo{grid-template-columns:minmax(0,1fr)}
