@@ -1,0 +1,2 @@
+# Continuidad — 52.T.11a
+Verificar HEAD y CI exactas; leer candidato-estable-52.T.10.md, estado vigente y plan-52.T.11-pedidos-directos.md. Confirmar candidato y registro aceptados. Auditar recorridos cliente/encargado por giro/plan y competidores con fuentes verificadas. Identificar funciones existentes, parciales y faltantes; reutilizar módulos, definir aceptación 11b–j. No cambiar precios, contratos, main, comercial, producción, DNS, D1/R2 ni activar integraciones reales.

@@ -2,7 +2,7 @@
 Actualización estratégica: 2026-11-26. Este documento sustituye la estrategia exclusivamente multirrestaurante y el orden anterior. Los informes históricos y las mejoras de El Comal se conservan.
 
 ## Estado de continuidad — 2026-11-29
-Consultar [estado vigente](docs/estado-vigente-2026-11-29.md). 52.T.9e y 9f validadas; 9g integrada y validada antes de 9h. 52.T.9h regresión final implementada; pendiente CI exacta del HEAD; siguiente 52.T.10 tras validación. El estado vigente prevalece sobre los antecedentes.
+Consultar [estado vigente](docs/estado-vigente-2026-11-29.md). Registro de [candidato estable 52.T.10](docs/candidato-estable-52.T.10.md), condicionado a CI exacta del candidato funcional; siguiente 52.T.11a. No producción.
 
 ## 1. Objetivo general
 Construir una plataforma modular de gestión comercial reutilizable, rentable y competitiva para restaurantes y cafeterías, barberías y salones de belleza, tiendas minoristas, talleres mecánicos, negocios de servicios, emprendedores y otros giros configurables.
