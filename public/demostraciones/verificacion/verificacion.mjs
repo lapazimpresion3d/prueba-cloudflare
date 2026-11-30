@@ -13,7 +13,8 @@ async function comprobar(){
   const {id,plan,nombre,enlaces}=row;total++;
   const card=el("section");card.className="cabecera-admin";card.dataset.ambito=id+":"+plan;card.append(el("h2",nombre+" · "+plan.toUpperCase()));
   const a=el("a","Abrir página");a.href=enlaces.negocio;const admin=el("a","Abrir panel");admin.href=enlaces.administracion;const p=el("p");p.append(a,el("span"," · "),admin);card.append(p);
-  if(row.coherente)coherentes++;card.append(el("p","Matriz local: "+(row.coherente?"coherente":"revisar rutas")+" · "+row.disponibles.length+" capacidades · "+Object.keys(row.rutas).length+" herramientas. Esto no comprueba su operación."));
+  if(row.coherente)coherentes++;card.append(el("p","Matriz de acceso: "+(row.coherente?"coherente":"revisar rutas")+" · "+row.disponibles.length+" capacidades · "+Object.keys(row.rutas).length+" herramientas. Esto no comprueba su operación."));
+  if(row.requiereServidor.length)card.append(el("p","Cuentas de mesa y terminales requieren servidor de práctica configurado; comandas locales no dependen de él."));
   if(!row.coherente)card.append(el("p","Faltantes: "+row.faltantes.join(", ")+" · Extras: "+row.extras.join(", ")));
   const acceso=el("p","Entradas HTTP: comprobando…"),remoto=el("p","Configuración opcional de servidor: comprobando…");card.append(acceso,remoto);$("resultados").append(card);
   try{const rr=await Promise.all(Object.values(enlaces).map(url=>fetch(url,{method:"HEAD",cache:"no-store",credentials:"same-origin",redirect:"error"})));if(rr.every(x=>x.ok)){accesibles++;acceso.textContent="Entradas HTTP: ambas accesibles.";}else acceso.textContent="Entradas HTTP: "+rr.map(x=>x.status).join(" / ")+".";

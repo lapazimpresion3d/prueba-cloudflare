@@ -19,6 +19,7 @@ export function matrizFuncional(id,plan){
  if(plan!=="p1"&&["turismo","barberia","taller","restaurante"].includes(e.giro))esperadas.add("admin-calendario");
  const rutas=enlacesAdmin(id,plan),actuales=Object.keys(rutas);
  const faltantes=[...esperadas].filter(k=>!Object.hasOwn(rutas,k)),extras=actuales.filter(k=>!esperadas.has(k));
- return {id,plan,giro:e.giro,nombre:e.nombre,limites:{usuarios:limitesPlanes[plan][0],sucursales:limitesPlanes[plan][1]},disponibles:disponibles.map(m=>m.id),enlaces:enlacesPublicosDemo(id,plan),rutas,esperadas:[...esperadas],faltantes,extras,coherente:!faltantes.length&&!extras.length};
+ const requiereServidor=actuales.filter(k=>["admin-cuentas","admin-terminales"].includes(k));
+ return {id,plan,giro:e.giro,nombre:e.nombre,limites:{usuarios:limitesPlanes[plan][0],sucursales:limitesPlanes[plan][1]},disponibles:disponibles.map(m=>m.id),enlaces:enlacesPublicosDemo(id,plan),rutas,esperadas:[...esperadas],requiereServidor,faltantes,extras,coherente:!faltantes.length&&!extras.length};
 }
 export function matrizCompleta(){return establecimientos.flatMap(e=>planes.map(p=>matrizFuncional(e.id,p.id)));}

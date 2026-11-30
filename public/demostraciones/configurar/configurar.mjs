@@ -16,6 +16,7 @@ function actualizar(){
  $("disponibles").replaceChildren(...mods.filter(m=>m.estadoEfectivo==="disponible").map(m=>item(m.nombre)));
  $("lista-pendientes").replaceChildren(...resto.map(m=>item(m.nombre+" · "+(m.estadoEfectivo==="ejemplo"?"Vista previa":"En desarrollo"))));
  $("pendientes").hidden=!resto.length;
+ $("condicion-servidor").hidden=!(e.id==="taqueria-el-comal"&&["p3","p4"].includes(p.id));
  const links=enlacesDemo(e.id,p.id,true);
  $("abrir").href=links.negocio;$("editar").href=links.administracion;$("cotizar-paquete").href=enlaceCotizacion(e.id,p.id);
  comparar(e,p.id);
