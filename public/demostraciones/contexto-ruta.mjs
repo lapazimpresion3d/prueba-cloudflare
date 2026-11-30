@@ -6,15 +6,17 @@ export const modulosAmigables=Object.freeze({
 });
 export function contextoRuta(url){
  const u=new URL(url,"https://demo.invalid"),m=/^\/([a-z0-9-]+)(?:(\/panel)(?:\/([a-z0-9-]+))?|\/(citas|reservar-mesa))?\/?$/.exec(u.pathname);
- if(!m)return null;
+ if(!m||u.username||u.password)return null;
  const id=idInternoDemo(m[1]);if(!id)return null;
  const q=u.searchParams;
- if(["plan","negocio","vista"].some(k=>q.getAll(k).length>1))return null;
+ if(["plan","negocio","vista","seccion","rolVista","empleado","sucursal"].some(k=>q.getAll(k).length>1))return null;
  const plan=q.get("plan")??planesRepresentativos[id],admin=!!m[2],slug=m[3]??null;
  const cliente=m[4]??null;
  const modulo=cliente?[cliente==="citas"?"citas":"reservaciones"]:slug?(slug==="reservaciones"&&id==="bahia-tours"?["pasajeros"]:Object.hasOwn(modulosAmigables,slug)?modulosAmigables[slug]:null):null;
  if(slug&&!modulo)return null;
  if(!/^p[1-4]$/.test(plan)||q.has("negocio")&&q.get("negocio")!==id||q.has("vista")&&q.get("vista")!==(modulo?modulo[1]:admin?"administracion":"negocio"))return null;
+ if(q.has("seccion")&&(!admin||modulo||!["productos","personal","perfil"].includes(q.get("seccion"))))return null;
+ if(q.has("rolVista")&&q.get("rolVista")!=="1")return null;
  const params=new URLSearchParams(q);params.set("negocio",id);params.set("plan",plan);if(modulo){if(modulo[1])params.set("vista",modulo[1]);else params.delete("vista");}else if(admin)params.set("vista","administracion");else params.delete("vista");
  return {id,plan,admin,params,modulo:modulo?.[0]??null};
 }

@@ -4,7 +4,7 @@ import {contextoVista,accesoVista,urlVista} from "./vista-rol.mjs";
 // El marco es del mismo origen y solo recibe rutas administrativas existentes.
 // Cada herramienta conserva su documento, ciclo de vida y validaciones originales.
 export function destinoPersistente(url,origen,id,plan){
- const u=new URL(url,origen);const amigable=contextoRuta(u);
+ const u=new URL(url,origen);if(u.origin!==origen||u.username||u.password||["negocio","plan","vista","seccion","rolVista","empleado","sucursal"].some(k=>u.searchParams.getAll(k).length>1))return null;const amigable=contextoRuta(u);
  if(amigable){if(u.origin!==origen||!amigable.admin||amigable.id!==id||amigable.plan!==plan)return null;const tecnica=new URL("/demostraciones/"+(amigable.modulo?amigable.modulo+"/":"")+"?"+amigable.params,origen);const d=destinoPersistente(tecnica,origen,id,plan);return d?{key:d.key,url:u}:null;}
  if(u.origin!==origen||u.username||u.password||u.searchParams.getAll("negocio").length!==1||u.searchParams.getAll("plan").length!==1||u.searchParams.getAll("vista").length>1||u.searchParams.getAll("seccion").length>1||u.searchParams.get("negocio")!==id||u.searchParams.get("plan")!==plan)return null;
  const path=u.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,"");
