@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {crearIntentoLocal} from "../public/demostraciones/intentos-locales.mjs";
+import {crearIntentoLocal,leerPendienteRemota,comprobarPendienteRemota} from "../public/demostraciones/intentos-locales.mjs";
 import {crearPedidosPractica} from "../public/demostraciones/pedidos-practica.mjs";
 import {crearCitasPractica} from "../public/demostraciones/citas-practica.mjs";
 import {crearReservasLocales} from "../public/demostraciones/mesas-practica.mjs";
@@ -23,13 +23,13 @@ const escenarios=[
 for(const e of escenarios)test(e.nombre+": pérdida de respuesta, recarga y mismo resultado sin duplicar",()=>{
  const s=mem(),r=e.repo(s),n=r.leer().length,k=e.clave+":intento-local";
  const diario=repo=>crearIntentoLocal(s,k,e.clave,repo.tieneOperacion,(d,o)=>e.crear(repo,d,o),{id:()=>"intento-1"});
- s.despues=e.clave;assert.throws(()=>diario(r).iniciar(e.datos),/respuesta perdida/);assert.equal(r.leer().length,n+1);
+ s.despues=e.clave;assert.throws(()=>diario(r).iniciar(e.datos),/respuesta perdida|No se pudo guardar/);assert.equal(r.leer().length,n+1);
  s.despues=null;const otro=e.repo(s),j=diario(otro);assert.equal(j.estado().estado,"pendiente");assert.throws(()=>j.iniciar(e.datos),/pendiente/);
  const v=j.reintentar();assert.equal(otro.leer().length,n+1);assert.equal(j.estado().estado,"ausente");assert.deepEqual(e.crear(otro,e.datos,"intento-1"),v);assert.throws(()=>e.crear(otro,e.cambiar(e.datos),"intento-1"));
 });
 test("intención antes de escritura, cuota, limpieza fallida y conflicto de base",()=>{
  const e=escenarios[0],s=mem(),r=e.repo(s),k=e.clave+":intento",j=crearIntentoLocal(s,k,e.clave,r.tieneOperacion,(d,o)=>e.crear(r,d,o),{id:()=>"intento-2"});
- s.antes=k;assert.throws(()=>j.iniciar(e.datos),/cuota/);assert.equal(r.leer().length,0);s.antes=e.clave;assert.throws(()=>j.iniciar(e.datos),/cuota/);assert.equal(r.leer().length,0);s.antes=null;
+ s.antes=k;assert.throws(()=>j.iniciar(e.datos),/cuota/);assert.equal(r.leer().length,0);s.antes=e.clave;assert.throws(()=>j.iniciar(e.datos),/No se pudo guardar/);assert.equal(r.leer().length,0);s.antes=null;
  e.crear(r,e.datos,"ajena");assert.throws(()=>j.reintentar(),/registro cambió/);assert.equal(r.leer().length,1);j.descartar();
  s.limpiar=true;assert.throws(()=>j.iniciar(e.datos),/limpiar/);assert.equal(r.leer().length,2);s.limpiar=false;j.reintentar();assert.equal(r.leer().length,2);
  s.m.set(k,"{");assert.equal(j.estado().estado,"bloqueado");assert.throws(()=>j.iniciar(e.datos));assert.throws(()=>j.descartar());assert.equal(s.m.get(k),"{");
@@ -43,3 +43,5 @@ test("POS y caja: diario atómico, apertura repetida y pérdida de confirmación
  s.despues=clave;assert.throws(()=>diario(r).iniciar(d),/respuesta perdida/);s.despues=null;const nuevo=crearPosPractica(s,id,"p3",opts);diario(nuevo).reintentar();
  assert.equal(nuevo.leer({sucursal:1,empleado:0}).length,1);assert.equal(nuevo.consultarInventario(1,0).productos[0].existencias,1);assert.equal(nuevo.consultarCaja(1,0)[0].resumen.efectivo,29000);
 });
+
+test("no se limpia la intención sin comprobar identidad persistida; solicitud remota dañada no se considera ausente",()=>{const s=mem(),j=crearIntentoLocal(s,"intento","base",()=>false,()=>({ok:true}),{id:()=>"op-1"});assert.throws(()=>j.iniciar({a:1}),/confirmar el registro/);assert.equal(j.estado().estado,"pendiente");const k="remota",normalizar=x=>x;s.m.set(k,"");assert.throws(()=>leerPendienteRemota(s,k,normalizar),/dañada/);assert.equal(s.m.get(k),"");s.m.set(k,JSON.stringify({expira:1,datos:{solicitud:"op-1"}}));assert.throws(()=>comprobarPendienteRemota(s,k,normalizar,null),/cambió/);assert.equal(leerPendienteRemota(s,k,normalizar).datos.solicitud,"op-1");});

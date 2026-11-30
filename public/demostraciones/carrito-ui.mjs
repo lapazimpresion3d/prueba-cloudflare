@@ -1,4 +1,4 @@
-import {crearIntentoLocal,montarReintentoLocal} from "./intentos-locales.mjs";
+import {crearIntentoLocal,montarReintentoLocal,leerPendienteRemota,comprobarPendienteRemota} from "./intentos-locales.mjs";
 import {origenDemostracion,textoDemostracion} from "./modo-demostracion.mjs";
 import {estadoCobro,nombresCobro} from "./cobros-practica.mjs";
 import {zonasEntregaDemo,horarioEntregaDemo} from "./entrega-practica.mjs";
@@ -19,11 +19,14 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   const modos=modalidadesPedido(datos.id).filter(m=>!mesa||m.id==="local");
   const remoto=crearPedidosRemotos(datos.id,plan),claveModo="lapaz:demo:pedidos:modo:"+datos.id+":"+plan,clavePendiente=clave+":pendiente";
   let lineas=[],enviando=false,servidor=false,conectando=false,pendiente=null,consultando=0,preferencia=null,comprobando=true,configurado=null,expira=null,totalRemoto=null,visitaAbierta=false;
-  try{preferencia=almacen?.getItem(claveModo);servidor=preferencia==="servidor";const p=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(p?.datos?.solicitud&&Array.isArray(p.datos.lineas)){pendiente=p;servidor=true;}else if(p?.solicitud&&Array.isArray(p.lineas)){pendiente={datos:p,expira:null};servidor=true;}}catch{}
+  const normalizarPendiente=p=>p?.datos?.solicitud&&Array.isArray(p.datos.lineas)?{...p,expira:p.expira??null}:p?.solicitud&&Array.isArray(p.lineas)?{datos:p,expira:null}:null;
+  let errorPendiente="";
+  try{pendiente=leerPendienteRemota(almacen,clavePendiente,normalizarPendiente);servidor=!!pendiente;}catch(e){errorPendiente=e.message;}
+  function comprobarPendiente(){if(errorPendiente)throw Error(errorPendiente);comprobarPendienteRemota(almacen,clavePendiente,normalizarPendiente,pendiente);}
   preferencia=origenDemostracion({visita:!!visita,pendiente:!!pendiente});servidor=preferencia==="servidor";
-  function guardarPendiente(p){if(!almacen)throw Error("No se puede conservar el identificador del pedido. Habilita el almacenamiento de la pestaña.");if(p)almacen.setItem(clavePendiente,JSON.stringify(p));else almacen.removeItem(clavePendiente);pendiente=p;}
+  function guardarPendiente(p){comprobarPendiente();if(!almacen)throw Error("No se puede conservar el identificador del pedido. Habilita el almacenamiento de la pestaña.");if(p)almacen.setItem(clavePendiente,JSON.stringify(p));else almacen.removeItem(clavePendiente);pendiente=p;}
   const intentoLocal=crearIntentoLocal(almacen,clave+":intento-local","lapaz:demo:pedidos:v1:"+datos.id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear(datos.catalogo,d.lineas,d.modalidad,d.cliente,d.horario,op,d.esperado));
-  const reintentoLocal=montarReintentoLocal($("aviso-carrito"),intentoLocal,{permitir:()=>!visita&&!pendiente&&!servidor&&!enviando,avisar:m=>aviso(m),despues:p=>{lineas=[];persistir();render();seguimiento();aviso("Pedido de práctica recuperado · "+p.folio);}});
+  const reintentoLocal=montarReintentoLocal($("aviso-carrito"),intentoLocal,{permitir:()=>!errorPendiente&&!visita&&!pendiente&&!servidor&&!enviando,avisar:m=>aviso(m),despues:p=>{lineas=[];persistir();render();seguimiento();aviso("Pedido de práctica recuperado · "+p.folio);}});
   function guardarModo(){preferencia=servidor?"servidor":"local";try{almacen?.setItem(claveModo,preferencia);}catch{}}
   try{
     const v=JSON.parse(almacen?.getItem(clave)||"null");
@@ -102,6 +105,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
     catch(e){aviso(e.message);return {ok:false,mensaje:e.message};}
   }
   function render(){
+    reintentoLocal.actualizar();
     if(pendiente){const d=pendiente.datos.datosCliente;if(d&&porZona){$("colonia-pedido").value=zonasEntregaDemo.find(z=>z.direccion===d.direccion)?.id||"";direccionesDisponibles();$("simular-entrega").checked=pendiente.datos.horarioEntrega==="simulado";}const op=modos.find(m=>m.id===pendiente.datos.modalidad);if(op)$("modalidad-pedido").value=op.id;if(d){for(const [k,v] of [["cliente-pedido",d.cliente],["pago-pedido",d.pago],["nota-pedido",d.nota],["mesa-pedido",d.mesa],["direccion-pedido",d.direccion]])$(k).value=v||"";}}
     let r;
     try{r=resumenVista();}
@@ -160,7 +164,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   }
   $("modalidad-pedido").addEventListener("change",()=>{aviso("");render();});
   $("vaciar-carrito").addEventListener("click",()=>{if(enviando||pendiente)return;lineas=[];persistir();aviso("Carrito vacío.");render();});
-  $("activar-pedidos").addEventListener("click",async()=>{try{reintentoLocal.exigirLibre();}catch(e){aviso(e.message);return;}if(visita||comprobando||enviando||conectando||pendiente)return;conectando=true;render();try{await remoto.conectar();const v=await remoto.leerEstado();expira=v.expira;configurado=true;servidor=true;guardarModo();aviso("Sesión en servidor activada. Los pedidos locales no se importan.");await seguimiento();}catch(e){aviso(e.message);}finally{conectando=false;render();}});
+  $("activar-pedidos").addEventListener("click",async()=>{try{comprobarPendiente();reintentoLocal.exigirLibre();}catch(e){aviso(e.message);return;}if(visita||comprobando||enviando||conectando||pendiente)return;conectando=true;render();try{await remoto.conectar();const v=await remoto.leerEstado();expira=v.expira;configurado=true;servidor=true;guardarModo();aviso("Sesión en servidor activada. Los pedidos locales no se importan.");await seguimiento();}catch(e){aviso(e.message);}finally{conectando=false;render();}});
   $("pedidos-locales").addEventListener("click",()=>{if(visita||comprobando||enviando||pendiente||conectando)return;servidor=false;guardarModo();aviso("Práctica local activa.");render();seguimiento();});
   let revision=null;
   const dialogo=$("revision-pedido-demo");
@@ -168,7 +172,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   dialogo.addEventListener("close",()=>{revision=null;const boton=$("enviar-pedido");if(!boton.disabled&&boton.isConnected)boton.focus({preventScroll:true});});
   $("enviar-pedido").addEventListener("click",async()=>{
     if(pendiente){await enviar();return;}
-    try{reintentoLocal.exigirLibre();}catch(e){aviso(e.message);return;}
+    try{comprobarPendiente();reintentoLocal.exigirLibre();}catch(e){aviso(e.message);return;}
     if(comprobando||enviando||conectando)return;
     try{
      const d=datosCliente(),r=resumenConfirmado(d);
@@ -187,7 +191,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
     if(visita&&!visitaAbierta&&!pendiente){aviso("Cuenta cerrada o no disponible. Regresa a cuentas de mesa.");return;}
     if(comprobando||enviando||conectando||servidor&&configurado!==true||!servidor&&configurado===null&&preferencia!=="local")return;enviando=true;render();
     try{
-      let p;reintentoLocal.exigirLibre();const clienteNuevo=pendiente?null:datosCliente();
+      let p;comprobarPendiente();reintentoLocal.exigirLibre();const clienteNuevo=pendiente?null:datosCliente();
       if(servidor){
         if(pendiente&&pendiente.expira===null)throw Error("Reintento anterior sin sesión identificada. Consulta el historial antes de descartarlo.");
         if(!pendiente&&expira===null){if(visita)throw Error("La cuenta requiere la sesión original del encargado. Vuelve al panel de cuentas.");await remoto.conectar();}
@@ -219,7 +223,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   window.addEventListener("focus",()=>{if(!comprobando)detectar();});
   setInterval(async()=>{if(document.hidden||comprobando||enviando||conectando||consultaAutomatica||pendiente||$("revision-pedido-demo").open||servidor&&expira===null)return;consultaAutomatica=true;try{await seguimiento();}finally{consultaAutomatica=false;}},20000);
   render();detectar();
-  if(pendiente)aviso("Hay un pedido pendiente de confirmación. Reintenta para recuperar el resultado sin duplicarlo.");
+  if(errorPendiente)aviso(errorPendiente);else if(pendiente)aviso("Hay un pedido pendiente de confirmación. Reintenta para recuperar el resultado sin duplicarlo.");
   return {agregar:(p,b,opciones)=>{
     if(!ofertaPedible(p)){notificar("Este producto no está disponible.",true);return false;}
     let o;try{o=normalizarOpciones(datos.id,p,datos.catalogo,opciones);}catch(e){notificar(e.message,true);return false;}

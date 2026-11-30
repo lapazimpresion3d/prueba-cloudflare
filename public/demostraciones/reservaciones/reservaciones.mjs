@@ -1,4 +1,4 @@
-import {crearIntentoLocal,montarReintentoLocal} from "../intentos-locales.mjs";
+import {crearIntentoLocal,montarReintentoLocal,leerPendienteRemota,comprobarPendienteRemota} from "../intentos-locales.mjs";
 import {parametrosDemo,urlClienteAmigable,urlAdminAmigable} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
@@ -15,14 +15,17 @@ else{
  let almacen;try{almacen=sessionStorage;}catch{}
  const guardia=guardiaOperacion(id,plan,admin?q:new URLSearchParams(),localStorage),repo=limitarRepositorio(crearReservasLocales(almacen,{plan}),guardia,{cambiar:d=>permisoAgenda("mesas",d)});
  let preferencia=null,pendiente=null,servidor=false,configurado=null,expira=null,remotas=[],validas=false,totalRemoto=null,bloqueado=false,slots=[];
- try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(clave);pendiente=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(pendiente&&!pendiente.datos?.solicitud)pendiente=null;}catch{}
+ const normalizarPendiente=v=>v?.datos?.solicitud&&Number.isSafeInteger(v.expira)&&typeof v.datos.fecha==="string"&&v.datos.datosCliente&&Number.isInteger(v.datos.inicio)?v:null;
+ let errorPendiente="";
+ try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(clave);pendiente=leerPendienteRemota(almacen,clavePendiente,normalizarPendiente);}catch(e){errorPendiente=e.message;}
+ function comprobarPendiente(){if(errorPendiente)throw Error(errorPendiente);comprobarPendienteRemota(almacen,clavePendiente,normalizarPendiente,pendiente);}
  preferencia=pendiente?"servidor":"local";servidor=!!pendiente;if(guardia.restringida){servidor=false;preferencia="local";pendiente=null;$("remoto").hidden=true;}
  function locales(){return repo.leer();}
  function copiaLocal(){try{return locales();}catch(e){aviso(e.message);return [];}}
  function guardarModo(){if(guardia.restringida)return;preferencia=servidor?"servidor":"local";try{almacen?.setItem(clave,preferencia);}catch{}}
  const intentoLocal=crearIntentoLocal(almacen,clavePendiente+":local","lapaz:demo:reservas:v1:"+id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear({...d,solicitud:op}));
- const reintentoLocal=admin?null:montarReintentoLocal($("aviso"),intentoLocal,{permitir:()=>!servidor&&!pendiente&&!bloqueado&&!guardia.restringida,avisar:m=>aviso(m),despues:c=>{render();aviso("Reservación de práctica recuperada · "+c.solicitud);}});
- function guardarPendiente(v){if(!almacen)throw Error("Habilita el almacenamiento para conservar la solicitud.");if(v)almacen.setItem(clavePendiente,JSON.stringify(v));else almacen.removeItem(clavePendiente);pendiente=v;}
+ const reintentoLocal=admin?null:montarReintentoLocal($("aviso"),intentoLocal,{permitir:()=>!errorPendiente&&!servidor&&!pendiente&&!bloqueado&&!guardia.restringida,avisar:m=>aviso(m),despues:c=>{render();aviso("Reservación de práctica recuperada · "+c.solicitud);}});
+ function guardarPendiente(v){comprobarPendiente();if(!almacen)throw Error("Habilita el almacenamiento para conservar la solicitud.");if(v)almacen.setItem(clavePendiente,JSON.stringify(v));else almacen.removeItem(clavePendiente);pendiente=v;}
  async function api(ruta,method="GET",body){const r=await fetch("/api/demo/"+ruta,{method,cache:"no-store",credentials:"same-origin",...(body===undefined?{}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});const v=await r.json();if(!r.ok)throw Object.assign(Error(v.error||"No se pudo consultar."),{status:r.status});return v;}
  async function leerRemotas(){const v=await api("reservaciones?"+apiq);if(!Array.isArray(v.reservas)||!Number.isSafeInteger(v.expira))throw Error("Respuesta de agenda inválida.");expira=v.expira;remotas=v.reservas;totalRemoto=remotas.length;validas=true;}
  async function iniciarRemoto(){await api("sesion","POST");await leerRemotas();}
@@ -39,6 +42,7 @@ else{
  const hoy=relojLocal().fecha;$("fecha").min=hoy;$("fecha").max=sumarDias(hoy,14);$("fecha").value=hoy;
  if(admin)for(const m of mesasComal){const card=el("article"),a=el("a","Abrir menú de "+m.nombre);a.href=enlaceMesa(location.origin,plan,m.id);card.append(el("h3",m.nombre),el("p","Capacidad: "+m.capacidad+" personas"),a);if(plan==="p4"){const img=el("img");img.src=qrMesa(m.id,location.origin);img.alt="QR de "+m.nombre;const dl=el("a","Guardar QR SVG");dl.href=img.src;dl.download="el-comal-mesa-"+m.id+".svg";card.append(img,dl);}else card.append(el("p","QR imprimible disponible en P4. En este paquete usa el enlace."));$("qr-lista").append(card);}
  function render(){
+  reintentoLocal?.actualizar();
   const lr=copiaLocal(),r=servidor?remotas:lr;
   $("modo").textContent=textoDemostracion({ocupado:bloqueado,verificado:configurado!==null,servidor,locales:lr.length});
   $("num-local").textContent=String(lr.length);$("num-remoto").textContent=totalRemoto===null?"—":String(totalRemoto);
@@ -69,6 +73,6 @@ else{
  $("local").addEventListener("click",()=>{if(bloqueado||pendiente)return;servidor=false;guardarModo();render();});
  $("remoto").addEventListener("click",async()=>{if(guardia.restringida||bloqueado||pendiente)return;bloqueado=true;render();try{await iniciarRemoto();servidor=true;guardarModo();aviso("Sesión privada activa.");}catch(e){aviso(e.message);}finally{bloqueado=false;render();}});
  $("descartar").addEventListener("click",()=>{if(!pendiente||bloqueado||!confirm("¿Descartar reintento? Si llegó al servidor, la reserva sigue registrada."))return;try{guardarPendiente(null);detectar();}catch(e){aviso(e.message);}});
- $("form-reserva").addEventListener("submit",async e=>{e.preventDefault();if(admin||bloqueado||(!pendiente&&configurado===null&&preferencia!=="local"))return;let d;try{reintentoLocal.exigirLibre();d=pendiente?.datos||{solicitud:crypto.randomUUID(),fecha:$("fecha").value,personas:Number($("personas").value),inicio:Number($("hora").value),mesa:$("mesa").value,datosCliente:{cliente:$("identidad").value,nota:$("nota").value}};if(!pendiente)validarReserva(d,servidor?remotas:locales());}catch(e){aviso(e.message);return;}bloqueado=true;render();try{if(servidor){if(configurado!==true)throw Error("Servidor no configurado.");if(!pendiente&&expira===null)await iniciarRemoto();else await leerRemotas();if(pendiente&&pendiente.expira!==expira)throw Error("La sesión caducó. No se reenviará a otra sesión.");if(!pendiente)guardarPendiente({expira,datos:d});guardarModo();const v=await api("reservaciones?"+apiq,"POST",pendiente.datos);if(v.reserva?.solicitud!==d.solicitud)throw Error("No se confirmó la reserva.");guardarPendiente(null);await leerRemotas();}else{const {solicitud,...datos}=d;reintentoLocal.iniciar(datos);guardarModo();}aviso("Reservación solicitada. Confírmala desde la agenda de la empresa.");}catch(e){aviso(e.message);if(servidor){try{await leerRemotas();}catch{validas=false;}}}finally{bloqueado=false;render();reintentoLocal.actualizar();}});
- $("contenido").hidden=false;detectar();
+ $("form-reserva").addEventListener("submit",async e=>{e.preventDefault();if(admin||bloqueado||(!pendiente&&configurado===null&&preferencia!=="local"))return;let d;try{comprobarPendiente();reintentoLocal.exigirLibre();d=pendiente?.datos||{solicitud:crypto.randomUUID(),fecha:$("fecha").value,personas:Number($("personas").value),inicio:Number($("hora").value),mesa:$("mesa").value,datosCliente:{cliente:$("identidad").value,nota:$("nota").value}};if(!pendiente)validarReserva(d,servidor?remotas:locales());}catch(e){aviso(e.message);return;}bloqueado=true;render();try{if(servidor){if(configurado!==true)throw Error("Servidor no configurado.");if(!pendiente&&expira===null)await iniciarRemoto();else await leerRemotas();if(pendiente&&pendiente.expira!==expira)throw Error("La sesión caducó. No se reenviará a otra sesión.");if(!pendiente)guardarPendiente({expira,datos:d});guardarModo();const v=await api("reservaciones?"+apiq,"POST",pendiente.datos);if(v.reserva?.solicitud!==d.solicitud)throw Error("No se confirmó la reserva.");guardarPendiente(null);await leerRemotas();}else{const {solicitud,...datos}=d;reintentoLocal.iniciar(datos);guardarModo();}aviso("Reservación solicitada. Confírmala desde la agenda de la empresa.");}catch(e){aviso(e.message);if(servidor){try{await leerRemotas();}catch{validas=false;}}}finally{bloqueado=false;render();reintentoLocal.actualizar();}});
+ $("contenido").hidden=false;detectar();if(!admin&&errorPendiente)aviso(errorPendiente);
 }

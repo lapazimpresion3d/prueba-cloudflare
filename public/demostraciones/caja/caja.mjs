@@ -32,7 +32,7 @@ try{
   $("historial").replaceChildren(...ts.filter(t=>t.estado==="cerrado").map(t=>{const div=el("div"),b=el("button","Ver corte");b.type="button";b.onclick=()=>corte(t);div.append(el("p",t.id+" · "+importe(t.resumen.totalVentas)+" · Diferencia "+importe(t.cierre.diferencia)),b);return div;}));
  }
  const clave="lapaz:pos:practica:v1:"+id+":"+plan,funciones={apertura:store.abrir,movimiento:store.mover,cierre:store.cerrar};
- function contextoOriginal(d){const a=actor();if(!Object.hasOwn(funciones,d.tipo)||!Array.isArray(d.args)||a[0]!==d.args[0]||a[1]!==d.args[1])throw Error("Selecciona la sucursal y empleado originales.");}
+ function contextoOriginal(d){const a=actor();if(!Object.hasOwn(funciones,d.tipo)||!Array.isArray(d.args)||d.args.length!==({apertura:3,movimiento:5,cierre:3}[d.tipo])||a[0]!==d.args[0]||a[1]!==d.args[1])throw Error("Selecciona la sucursal y empleado originales.");}
  const intento=crearIntentoLocal(sessionStorage,clave+":intento-caja",clave,(op,d)=>{contextoOriginal(d);return store.tieneOperacionCaja(op,d.tipo,...d.args.slice(0,2));},(d,op)=>{contextoOriginal(d);return {tipo:d.tipo,t:funciones[d.tipo](...d.args,op)};});
  function completada({tipo,t}){if(tipo==="movimiento")$("importe").value="";if(tipo==="cierre"){corte({...t,resumen:t.cierre.resumen});$("contado").value="";}render();aviso("Operación registrada.");}
  const reintento=montarReintentoLocal($("aviso"),intento,{despues:completada,avisar:aviso});

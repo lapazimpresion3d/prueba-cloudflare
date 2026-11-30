@@ -1,4 +1,4 @@
-import {crearIntentoLocal,montarReintentoLocal} from "../intentos-locales.mjs";
+import {crearIntentoLocal,montarReintentoLocal,leerPendienteRemota,comprobarPendienteRemota} from "../intentos-locales.mjs";
 import {parametrosDemo,urlClienteAmigable,urlAdminAmigable} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
@@ -37,12 +37,15 @@ if(!negocio||!admiteCitas(id,plan)){
  const remoto=crearCitasRemotas(id,plan),claveModo="lapaz:demo:citas:modo:"+id+":"+plan,clavePendiente="lapaz:demo:citas:pendiente:"+id+":"+plan;
  let elegido=null,creando=false,servidor=false,ocupado=false,lectura=0,copiaRemota=[],listaValida=false,expira=null,pendiente=null,preferencia=null,configurado=null,comprobando=true;
  let remotoDisponible=false,remotoConsultado=false;
- try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(claveModo);servidor=preferencia==="servidor";const v=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(v?.datos?.solicitud&&Number.isSafeInteger(v.expira)){pendiente=v;servidor=true;}}catch{}
+ const normalizarPendiente=v=>v?.datos?.solicitud&&Number.isSafeInteger(v.expira)&&typeof v.datos.fecha==="string"&&Number.isInteger(v.datos.inicio)?v:null;
+ let errorPendiente="";
+ try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(claveModo);pendiente=leerPendienteRemota(almacen,clavePendiente,normalizarPendiente);servidor=!!pendiente;}catch(e){errorPendiente=e.message;}
+ function comprobarPendiente(){if(errorPendiente)throw Error(errorPendiente);comprobarPendienteRemota(almacen,clavePendiente,normalizarPendiente,pendiente);}
  if(!pendiente||guardia.restringida){preferencia="local";servidor=false;}if(guardia.restringida){pendiente=null;$("activar-citas").hidden=true;$("restaurar").hidden=true;}
  function modo(){if(guardia.restringida)return;preferencia=servidor?"servidor":"local";try{almacen?.setItem(claveModo,preferencia);}catch{}}
  const intentoLocal=crearIntentoLocal(almacen,clavePendiente+":local","lapaz:demo:citas:v1:"+id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear(catalogo,d,op));
- const reintentoLocal=admin?null:montarReintentoLocal($("aviso"),intentoLocal,{permitir:()=>!servidor&&!pendiente&&!ocupado&&!creando&&!guardia.restringida,avisar:m=>aviso(m),despues:c=>{elegido=null;aviso("Cita de práctica recuperada · "+c.folio);$("ir-agenda").hidden=false;actualizar();}});
- function guardarPendiente(v){if(!almacen)throw Error("Habilita el almacenamiento para conservar la solicitud.");if(v)almacen.setItem(clavePendiente,JSON.stringify(v));else almacen.removeItem(clavePendiente);pendiente=v;}
+ const reintentoLocal=admin?null:montarReintentoLocal($("aviso"),intentoLocal,{permitir:()=>!errorPendiente&&!servidor&&!pendiente&&!ocupado&&!creando&&!guardia.restringida,avisar:m=>aviso(m),despues:c=>{elegido=null;aviso("Cita de práctica recuperada · "+c.folio);$("ir-agenda").hidden=false;actualizar();}});
+ function guardarPendiente(v){comprobarPendiente();if(!almacen)throw Error("Habilita el almacenamiento para conservar la solicitud.");if(v)almacen.setItem(clavePendiente,JSON.stringify(v));else almacen.removeItem(clavePendiente);pendiente=v;}
  const citasActuales=()=>servidor?copiaRemota:repo.leer();
  function controles(){
   if(pendiente?.datos.datosCliente){$("cliente-cita").value=pendiente.datos.datosCliente.cliente;$("nota-cita").value=pendiente.datos.datosCliente.nota;contactoCita();}
@@ -78,6 +81,7 @@ if(!negocio||!admiteCitas(id,plan)){
   controles();
  }
  function render(){
+  reintentoLocal?.actualizar();
   controles();
   const citas=citasActuales().sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.inicio-b.inicio||a.recurso.localeCompare(b.recurso));
   const f=$("filtro-fecha").value,r=$("filtro-recurso").value,e=$("filtro-estado").value;
@@ -138,7 +142,7 @@ if(!negocio||!admiteCitas(id,plan)){
   e.preventDefault();if(admin||comprobando||creando||ocupado||(!pendiente&&elegido===null))return;
   creando=true;render();
   try{
-   let c;reintentoLocal.exigirLibre();
+   let c;comprobarPendiente();reintentoLocal.exigirLibre();
    if(servidor){
     const v=expira===null&&!pendiente?await remoto.conectar():await remoto.leer();expira=v.expira;copiaRemota=v.citas;listaValida=true;remotoDisponible=true;remotoConsultado=true;modo();
     if(pendiente&&pendiente.expira!==expira)throw Error("La sesión del reintento caducó. No se reenviará en otra sesión. Descarta el reintento.");
@@ -157,5 +161,5 @@ if(!negocio||!admiteCitas(id,plan)){
  $("restaurar").addEventListener("click",()=>{if(guardia.restringida||!admin||servidor||ocupado||creando||!confirm("¿Restablecer las citas de práctica de este negocio?"))return;try{repo.restaurar();aviso("Agenda restablecida.");}catch(e){aviso(e.message);}render();});
  window.addEventListener("pageshow",e=>{if(e.persisted&&!comprobando&&!ocupado&&!creando)iniciarAgenda();});
  window.addEventListener("focus",()=>{if(!comprobando&&!ocupado&&!creando)iniciarAgenda();});
- document.title=(admin?"Agenda · ":"Citas · ")+negocio.nombre;render();$("contenido").hidden=false;iniciarAgenda();
+ document.title=(admin?"Agenda · ":"Citas · ")+negocio.nombre;render();if(!admin&&errorPendiente)aviso(errorPendiente);$("contenido").hidden=false;iniciarAgenda();
 }

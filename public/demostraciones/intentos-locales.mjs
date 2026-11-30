@@ -18,6 +18,7 @@ export function crearIntentoLocal(storage,clave,claveBase,tieneOperacion,ejecuta
   if(base!==v.base&&!tieneOperacion(v.id,v.datos))throw Error("El registro cambió desde el intento y no se encontró la operación. Consulta el historial; no se repetirá automáticamente.");
   if(raw(clave)!==s)throw Error("La solicitud pendiente cambió. Actualiza antes de continuar.");
   const resultado=ejecutar(v.datos,v.id);
+  if(!tieneOperacion(v.id,v.datos))throw Error("No se pudo confirmar el registro de la operación. Conserva el intento.");
   if(raw(clave)!==s)throw Error("La operación respondió, pero la solicitud pendiente cambió. Consulta el historial.");
   try{storage.removeItem(clave);}catch{throw Error("La operación pudo completarse; no se pudo limpiar el reintento. Consulta o reintenta con el mismo identificador.");}
   if(raw(clave)!==null)throw Error("No se confirmó la limpieza del reintento. Consulta el historial.");
@@ -41,6 +42,18 @@ export function montarReintentoLocal(ancla,intento,{despues=()=>{},avisar=()=>{}
  function actualizar(){const d=intento.estado();root.hidden=d.estado==="ausente";retry.disabled=desc.disabled=d.estado!=="pendiente"||!permitir();texto.textContent=d.estado==="bloqueado"?"No se puede verificar la solicitud pendiente. Conserva el almacenamiento; no inicies otra operación.":d.estado==="pendiente"?"Hay una operación local pendiente. Reintenta los datos originales o consulta el historial antes de descartarla.":"";}
  retry.onclick=()=>{try{if(!permitir())throw Error("El contexto actual no permite reintentar.");const v=intento.reintentar();despues(v);}catch(e){avisar(e.message);}finally{actualizar();}};
  desc.onclick=()=>{try{if(!permitir()||!confirm("¿Descartar el reintento local? Una operación ya registrada seguirá en el historial. Consulta antes de iniciar otra."))return;intento.descartar();avisar("Reintento descartado; no se modificó el historial.");}catch(e){avisar(e.message);}finally{actualizar();}};
- window.addEventListener("focus",actualizar);window.addEventListener("pageshow",actualizar);actualizar();
+ window.addEventListener("focus",actualizar);window.addEventListener("pageshow",actualizar);window.addEventListener("online",actualizar);actualizar();
  return {actualizar,iniciar(datos){try{return intento.iniciar(datos);}finally{actualizar();}},exigirLibre:intento.exigirLibre};
+}
+
+// Las solicitudes remotas históricas se mantienen separadas de las intenciones locales.
+// Lectura estricta; no transformar texto dañado en una solicitud ausente.
+export function leerPendienteRemota(storage,clave,normalizar){
+ if(!storage)throw Error("Almacenamiento de solicitudes no disponible.");
+ const raw=storage.getItem(clave);if(raw==null)return null;
+ if(typeof raw!=="string"||raw.length>120000)throw Error("Solicitud remota pendiente dañada.");
+ try{const v=normalizar(JSON.parse(raw));if(!v||!v.datos||!idOperacionValido(v.datos.solicitud)||!(v.expira===null||Number.isSafeInteger(v.expira)))throw Error();return v;}catch{throw Error("Solicitud remota pendiente dañada. Conserva el registro antes de crear otra.");}
+}
+export function comprobarPendienteRemota(storage,clave,normalizar,esperada){
+ if(solicitudCanonica(leerPendienteRemota(storage,clave,normalizar))!==solicitudCanonica(esperada))throw Error("La solicitud remota pendiente cambió. Actualiza antes de continuar.");
 }
