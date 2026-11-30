@@ -33,3 +33,7 @@ footer .aviso-imagenes-demo{font-size:.78rem;line-height:1.5;max-width:65ch}
  .demo-tabla-scroll table{min-width:max-content}
 }
 @media print{.demo-tabla-scroll{overflow:visible}.demo-tabla-scroll table{min-width:0}.demo-salto{display:none}}
+
+.demo-tabla-scroll:focus-visible{outline:3px solid #176e9b;outline-offset:2px}
+.demo-panel-marco{scroll-margin-top:12px}
+@media(max-width:360px){.demo-bar-enlaces>a,.demo>#panel-arriba,.demo>#cotizar-paquete{flex-basis:100%}.demo-bar,.demo{overflow-wrap:anywhere}}

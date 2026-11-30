@@ -162,7 +162,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   let revision=null;
   const dialogo=$("revision-pedido-demo");
   $("editar-revision-demo").addEventListener("click",()=>{revision=null;dialogo.close();});
-  dialogo.addEventListener("close",()=>{revision=null;});
+  dialogo.addEventListener("close",()=>{revision=null;const boton=$("enviar-pedido");if(!boton.disabled&&boton.isConnected)boton.focus({preventScroll:true});});
   $("enviar-pedido").addEventListener("click",async()=>{
     if(pendiente){await enviar();return;}
     if(comprobando||enviando||conectando)return;
@@ -172,7 +172,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
      const cliente=clientesDemo.find(x=>x.id===d.cliente),dir=direccionesDemo.find(x=>x.id===d.direccion),pago=pagosDemo.find(x=>x.id===d.pago),nota=notasPedidoDemo.find(x=>x.id===d.nota);
      const detalle=r.detalle.map(l=>nodo("p",l.cantidad+" × "+textoLinea(l)+" · "+importe(l.subtotal)));
      $("detalle-revision-demo").replaceChildren(nodo("p","Cliente: "+cliente.nombre),nodo("p","Teléfono: "+cliente.telefono),nodo("p","Modalidad: "+modos.find(m=>m.id===r.modalidad).nombre+(d.mesa?" · Mesa "+d.mesa:"")), ...(dir?[nodo("p","Entrega: "+dir.calle+" · "+dir.colonia)]:[]),nodo("p","Pago previsto: "+pago.nombre),nodo("p","Instrucciones: "+nota.nombre),...detalle,nodo("p","Subtotal: "+importe(r.subtotal)),nodo("p","Entrega: "+importe(r.cargo)+(r.entrega?" · "+r.entrega.colonia+(r.entrega.horario==="simulado"?" (horario simulado)":""):"")),nodo("strong","Total: "+importe(r.total)));
-     revision=JSON.stringify({r,d});dialogo.showModal();
+     revision=JSON.stringify({r,d});dialogo.showModal();$("editar-revision-demo").focus({preventScroll:true});
     }catch(e){aviso(e.message);notificar(e.message,true);}
   });
   $("confirmar-revision-demo").addEventListener("click",async()=>{

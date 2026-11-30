@@ -57,14 +57,14 @@ export function montarPanelPersistente(){
   const d=resolver(url);if(!d)return false;
   const href=new URL(urlAdminAmigable(d.url.href,location.origin),location.origin).href;
   if(historial&&href===actual&&frame&&!frame.hidden)return true;
-  limpiar();const turno=++generacion;
+  limpiar();const turno=++generacion;const focoAnterior=document.activeElement;const moverFoco=historial&&(nav.contains(focoAnterior)||focoAnterior===frame||box.contains(focoAnterior));
   if(frame){if(!frame.hidden&&!frame.hasAttribute("aria-busy"))alturaAnterior=Math.max(560,frame.offsetHeight);frame.remove();}frame=null;
   box.style.setProperty("--altura-carga",Math.min(alturaAnterior,Math.max(560,window.innerHeight))+"px");
   actual=href;
   if(historial&&location.href!==href)history.pushState({demoPanel:true},"",href);
   host.classList.add("demo-panel-abierto");box.hidden=false;activar(d.key);cerrarMovil();box.setAttribute("aria-busy","true");
   estado.textContent="Cargando sección…";estado.hidden=false;
-  const f=document.createElement("iframe");frame=f;f.title="Contenido del panel administrativo";f.setAttribute("aria-busy","true");
+  const f=document.createElement("iframe");frame=f;const nombre=nav.querySelector("[aria-current=page]")?.textContent.trim();f.title=nombre?"Panel administrativo · "+nombre:"Contenido del panel administrativo";f.setAttribute("aria-busy","true");
   let obs=null,resize=null,timer=null,raf=0,desvincular=()=>{},fallido=false;
   limpiar=()=>{obs?.disconnect();resize?.disconnect();clearTimeout(timer);cancelAnimationFrame(raf);desvincular();};
   const error=()=>{if(turno!==generacion||fallido)return;fallido=true;limpiar();f.hidden=true;mostrarError(href);};
@@ -101,7 +101,7 @@ export function montarPanelPersistente(){
      if(html.dataset.moduloEstado==="error"||doc.querySelector("#arranque-panel[data-error]")){error();return;}
      if(html.dataset.moduloEstado!=="listo"&&html.dataset.demoLista!=="si")return;
      obs?.disconnect();clearTimeout(timer);f.removeAttribute("aria-busy");box.removeAttribute("aria-busy");estado.hidden=true;
-     medir();if(!resize){resize=new ResizeObserver(medir);resize.observe(doc.querySelector("main")||doc.body);}
+     medir();if(moverFoco&&(document.activeElement===focoAnterior||document.activeElement===document.body||document.activeElement===menu)){const destino=doc.querySelector("main h1")||doc.querySelector("main");if(destino){destino.tabIndex=-1;destino.focus({preventScroll:true});box.scrollIntoView({block:"start",behavior:"instant"});}}if(!resize){resize=new ResizeObserver(medir);resize.observe(doc.querySelector("main")||doc.body);}
     };
     obs=new MutationObserver(listo);obs.observe(doc.documentElement,{attributes:true,subtree:true,attributeFilter:["data-modulo-estado","data-demo-lista","data-error"]});
     timer=setTimeout(error,20000);listo();
