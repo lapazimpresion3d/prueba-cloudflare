@@ -20,6 +20,18 @@ try{for(const width of [390,1280]){
   await card.locator('[data-accion="conservar"]').check();await restaurar.click();await card.locator("[data-mensaje]").filter({hasText:"Copia restaurada"}).waitFor();
   assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),clave),raw);assert.ok(await restaurar.isDisabled());
   const ancho=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);assert.ok(ancho[0]<=ancho[1]+2,JSON.stringify(ancho));
+  // Simular cuota de la pestaña superior: el borrador de un editor dentro de iframe
+  // debe aparecer en el siguiente iframe de recuperación, sin alterar el registro guardado.
+  await menu();await page.locator("#admin-soporte").click();await page.locator(".demo-panel-marco iframe:not([aria-busy])").waitFor();
+  const marco=page.frameLocator(".demo-panel-marco iframe");
+  await menu();await page.locator("#admin-perfil").click();await marco.locator("#form-perfil").waitFor();
+  await page.evaluate(k=>{const original=Storage.prototype.setItem;window.__restaurarCuota=()=>{Storage.prototype.setItem=original;};Storage.prototype.setItem=function(key,value){if(key===k)throw new DOMException("cuota de prueba","QuotaExceededError");return original.call(this,key,value);};},clave);
+  await marco.locator('#form-perfil [name="nombre"]').fill("Borrador temporal de prueba");await marco.locator('#form-perfil button[type="submit"]').click();await marco.locator("#aviso-perfil").filter({hasText:"en memoria"}).waitFor();
+  await page.evaluate(()=>window.__restaurarCuota());assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),clave),raw);
+  await menu();await page.locator("#admin-recuperacion").click();
+  const temporal=marco.locator('[data-recuperacion="perfil"]');await temporal.locator('[data-borrador="volatil"]').waitFor();
+  const archivoTemporal=page.waitForEvent("download");await temporal.locator('[data-accion="borrador"]').click();const dt=await archivoTemporal;assert.match(JSON.parse(await readFile(await dt.path(),"utf8")).contenido,/Borrador temporal de prueba/);
+  await temporal.locator('[data-accion="descartar"]').click();await temporal.locator('[data-borrador="ninguno"]').waitFor();assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),clave),raw);
   // La configuración corrupta no concede acceso a otros módulos; recuperación sí está disponible.
   await page.evaluate(k=>localStorage.setItem(k,"{"),empresa);await page.goto(url);await page.locator("html[data-demo-lista=si]").waitFor();assert.ok(await page.locator("#recuperacion-contexto").isVisible());assert.ok(await page.locator("#admin-pos").isHidden());
   const emp=page.locator('[data-recuperacion="empresa"]');assert.equal(await emp.locator("[data-estado]").getAttribute("data-estado"),"corrupto");

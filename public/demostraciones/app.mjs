@@ -1,5 +1,5 @@
 import {parametrosDemo,contextoRuta} from "./contexto-ruta.mjs";
-import {edicionCompartida,modulosRecuperables,montarRecuperacion} from "./recuperacion-panel.mjs";
+import {edicionCompartida,hayBorradores,modulosRecuperables,montarRecuperacion} from "./recuperacion-panel.mjs";
 import {gruposIconos} from "./iconos-perfil.mjs";
 import {admiteCotizaciones} from "./cotizaciones-practica.mjs";
 import {montarInicioAdmin} from "./panel-admin.mjs?v=52t9e3";
@@ -36,8 +36,10 @@ if(permiteRecuperacion()){
   const superior=window.top,q=parametrosDemo(superior.location.href);
   if(superior.location.origin===location.origin&&!q.has("rolVista")&&q.get("negocio")===negocio.id&&q.get("plan")===plan.id){
    const simbolo=Symbol.for("lapaz.demo.edicion.recuperacion.v1");
-   const registro=superior[simbolo]??(superior[simbolo]=new Map());
-   edicion=edicionCompartida(registro,superior.sessionStorage,negocio.id,plan.id);
+   let registro=superior[simbolo];
+   if(!registro){registro=superior[simbolo]=new Map();superior.addEventListener("beforeunload",e=>{if(hayBorradores(registro)){e.preventDefault();e.returnValue="";}});}
+   let storageSuperior;try{storageSuperior=superior.sessionStorage;}catch{}
+   edicion=edicionCompartida(registro,storageSuperior,negocio.id,plan.id);
   }
  }catch{}
 }

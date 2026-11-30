@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {edicionCompartida,modulosRecuperables,restaurarSeleccion,leerArchivoCopia,LIMITE_ARCHIVO} from "../public/demostraciones/recuperacion-panel.mjs";
+import {edicionCompartida,hayBorradores,modulosRecuperables,restaurarSeleccion,leerArchivoCopia,LIMITE_ARCHIVO} from "../public/demostraciones/recuperacion-panel.mjs";
 import {establecimientos} from "../public/demostraciones/establecimientos.mjs";import {planes} from "../public/demostraciones/config.mjs";
 import {admitePedidos} from "../public/demostraciones/pedidos-practica.mjs";import {admiteCitas} from "../public/demostraciones/citas-practica.mjs";
 import {perfilPlano} from "../public/demostraciones/perfil-local.mjs";
@@ -27,8 +27,8 @@ test("borradores compartidos no se pierden al abrir otra instancia; requieren de
  const s=store(),r=new Map(),id="cafe-mirador",ed=edicionCompartida(r,s,id,"p4");
  s.fallo=true;assert.equal(ed.perfiles.guardar(id,{...perfilPlano(ed.perfiles.leer(id)),nombre:"Temporal"}),false);
  const mismo=edicionCompartida(r,s,id,"p4");const repo=modulosRecuperables({id,plan:"p4",almacen:s,local:s,...mismo}).find(x=>x.clave==="perfil").repo;
- const copia=repo.exportarBorrador();assert.equal(repo.diagnostico().borrador,"volatil");s.fallo=false;
- assert.throws(()=>restaurarSeleccion(repo,copia,{confirmado:true}),/borrador/);repo.descartarBorrador();restaurarSeleccion(repo,copia,{confirmado:true});assert.equal(mismo.perfiles.leer(id).nombre,"Temporal");
+ const copia=repo.exportarBorrador();assert.ok(hayBorradores(r));assert.equal(repo.diagnostico().borrador,"volatil");s.fallo=false;
+ assert.throws(()=>restaurarSeleccion(repo,copia,{confirmado:true}),/borrador/);repo.descartarBorrador();assert.equal(hayBorradores(r),false);restaurarSeleccion(repo,copia,{confirmado:true});assert.equal(mismo.perfiles.leer(id).nombre,"Temporal");
 });
 test("archivos de tamaño limitado, UTF-8 estricto y JSON válido; ruta no disponible como empleado",async()=>{
  assert.deepEqual(await leerArchivoCopia(new Blob(['{"version":1}'])),{version:1});

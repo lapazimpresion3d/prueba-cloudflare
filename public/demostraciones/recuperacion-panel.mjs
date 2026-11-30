@@ -14,6 +14,9 @@ export function edicionCompartida(registro,storage,id,plan){
  if(!registro.has(clave))registro.set(clave,{catalogos:crearCatalogosLocales(storage,plan),perfiles:crearPerfilesLocales(storage,plan)});
  return registro.get(clave);
 }
+export function hayBorradores(registro){
+ for(const [clave,edicion] of registro){const id=clave.split(":")[0];if(edicion.catalogos.exportarBorrador(id)||edicion.perfiles.exportarBorrador(id))return true;}return false;
+}
 function adaptar(repo,id){return Object.fromEntries(["diagnostico","exportar","validarCopia","recuperar","exportarBorrador","descartarBorrador"].filter(k=>typeof repo[k]==="function").map(k=>[k,(...args)=>repo[k](id,...args)]));}
 export function modulosRecuperables({id,plan,almacen,local,catalogos,perfiles}){
  const c=contextoEmpresa(id,plan),lista=[];
