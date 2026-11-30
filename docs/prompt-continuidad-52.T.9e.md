@@ -1,0 +1,23 @@
+# Prompt de continuidad — 52.T.9e
+
+Continúa el proyecto Taquería El Comal / plataformas digitales Lapazimpresion3d. Lee ROADMAP.md y docs/estado-vigente-2026-11-29.md de la rama desarrollo, y los informes docs/actualizacion-52.T.9*.md. Reconsulta HEAD, árbol y CI antes de editar. Implementa realmente 52.T.9e — Recuperación ante errores; no te limites a proponer un plan. Audita los repositorios locales, cachés, claves eliminadas, registros corruptos, reintentos, operaciones interrumpidas, recuperación selectiva por negocio/plan, errores del panel persistente y respaldo de datos ficticios. Evita sobrescribir historiales corruptos sin decisión explícita; conserva funciones y datos válidos. Añade pruebas negativas y regresiones, registra cambios y commit, confirma CI cuando esté disponible. Si falla, diagnostica antes de avanzar. Reporta limitaciones. Avanza sin confirmaciones innecesarias dentro de las restricciones.
+
+# Estado vigente — 29 de noviembre de 2026
+## Repositorios y validación
+- Demostraciones: lapazimpresion3d/prueba-cloudflare, rama desarrollo. Último commit funcional 7ed124f1b00a0fc6b1296f06911c7143637bbedb. CI financiero 46339213697 y navegador 46339213678: success confirmado. No confundir CI local con despliegue.
+- Comercial: lapazimpresion3d/lapazimpresion3d-web, main, commit 235b6202bf8d687a8d8c63ef39bd0e0e5dcd2994 autorizado específicamente para diseño. public/index.html, public/paginas-web.html, public/css/soluciones-digitales.css?v=23: cinco accesos plegables coherentes; seis imágenes en marcos 16:9, object-fit cover, originales conservados; prueba estática añadida. Pendiente verificar publicación y navegador real de ambas páginas. No autoriza futuras ediciones del comercial.
+- Worker público lapaz-demos-publicas, https://demos.lapazimpresion3d.com/ y https://lapaz-demos-publicas.lapazimpresion3d.workers.dev/. Config wrangler.demos-publicas.json; persistencia remota deshabilitada. Sin despliegue realizado en este cierre.
+
+## Matriz vigente
+Seis negocios × cuatro planes = 24 combinaciones y 48 entradas. Representativos: cafe-mirador P1, barberia-elite P2, mundo-mascotas P3, torque-automotriz P3 (id interno auto-servicio-bahia, alias anterior válido), taqueria-el-comal P4, bahia-tours P4. Rutas /{slug}?plan=pN, /{slug}/panel?plan=pN y /{slug}/panel/{modulo}?plan=pN. Citas y reservaciones por rutas amigables según capacidades. Configurador /demostraciones/configurar/. Precios implementación/mensualidad MXN + IVA: P1 750/149, P2 1500/249, P3 2500/349, P4 3500/499. Históricos 149/299/449/649 no se recalculan.
+
+## Avances
+- 52.T.8j rutas amigables y navegación persistente; 52.T.8i.2 aislamiento local por negocio/plan, regresiones 24 combinaciones.
+- 52.T.9a rendimiento; 9b coherencia visual; 9c–9c.3 móvil, tablas dinámicas, foco, diálogo, 60 vistas, contraste limitado y ampliación CSS; 9d–9d.4 seguridad de rutas, cabeceras, diario de operaciones, imágenes, exportaciones y perímetro. CI final de 9d.4 aprobado. No certificación WCAG ni seguridad comercial.
+- 9e recuperación ante errores es la siguiente etapa. Revisar cachés, almacenamiento corrupto, pérdida de claves, reintentos, idempotencia, fallos de escritura, restauración selectiva, respaldo/recuperación de datos ficticios; no destruir datos ni activar D1. Probar fallos con almacenamiento de prueba, preservar ámbito negocio/plan y datos históricos. Documentar limitaciones.
+- Después 9f revisión funcional de paquetes; 9g correspondencia comercial; 9h regresión final; 52.T.10 candidato estable; 52.T.11 pedidos directos y entregas (docs/plan-52.T.11-pedidos-directos.md).
+- Pendientes independientes: 52.S.3b retirar bolsas de minutos sin afectar contratos históricos, comprobar estado real antes de repetir; integración 52.S.4–7 según docs/plan-52.S-ampliado.md. Seguridad comercial real (OIDC/MFA, autorización, aislamiento remoto por empresa/plan, sesiones, CSP/XSS integral, concurrencia, recuperación, privacidad, piloto). Accesibilidad manual, zoom real y lectores de pantalla; recompresión de fotos El Comal y comparación de tráfico. Point, Mercado Pago, calendarios y comunicaciones reales no activados.
+
+## Reglas
+Trabajar exclusivamente desarrollo en prueba-cloudflare, verificar HEAD y CI, commits pequeños con SHA esperado, no force. No cambiar main, DNS, producción, secretos, bindings, D1/R2 remotos, precios, contratos ni repositorio comercial sin nueva autorización explícita. No inventar resultados ni afirmar publicación. Mantener funciones existentes y distinguir práctica local, prueba automática, Preview y producción. Este estado prevalece sobre antecedentes antiguos.
+

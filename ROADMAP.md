@@ -1,6 +1,9 @@
 # ROADMAP — Plataforma SaaS multicomercio de Lapazimpresion3d
 Actualización estratégica: 2026-11-26. Este documento sustituye la estrategia exclusivamente multirrestaurante y el orden anterior. Los informes históricos y las mejoras de El Comal se conservan.
 
+## Estado de continuidad — 2026-11-29
+Consultar [estado vigente](docs/estado-vigente-2026-11-29.md). Último cierre funcional 52.T.9d.4 con ambas suites CI aprobadas. Siguiente 52.T.9e; el estado vigente prevalece sobre los antecedentes de este documento.
+
 ## 1. Objetivo general
 Construir una plataforma modular de gestión comercial reutilizable, rentable y competitiva para restaurantes y cafeterías, barberías y salones de belleza, tiendas minoristas, talleres mecánicos, negocios de servicios, emprendedores y otros giros configurables.
 - Un código compartido, sin aplicaciones ni forks por cliente. Separar núcleo común, módulos de negocio y plantillas por giro.
@@ -11,13 +14,15 @@ Construir una plataforma modular de gestión comercial reutilizable, rentable y 
 - Priorizar facilidad de uso, aprovisionamiento automático, mantenimiento compartido, costos operativos medidos, diferenciación y márgenes sostenibles.
 - Trabajar en desarrollo. No modificar ni fusionar main, publicar producción, ejecutar migraciones remotas ni eliminar datos sin autorización y verificación del entorno. El escaparate temprano de demostraciones se permite en desarrollo sin tocar datos ni API operativas; la implementación del núcleo y migraciones sigue su orden y controles.
 
-## 2. Planes comerciales vigentes
+## 2. Planes comerciales vigentes (actualizados 2026-11-29)
 | Versión | Plan | Implementación MXN + IVA | Mensualidad MXN + IVA |
 | --- | --- | ---: | ---: |
 | P1 | Presencia digital | 750 | 149 |
-| P2 | Negocio interactivo | 1500 | 299 |
-| P3 | Gestión comercial | 2500 | 449 |
-| P4 | Gestión profesional | 3500 | 649 |
+| P2 | Negocio interactivo | 1500 | 249 |
+| P3 | Gestión comercial | 2500 | 349 |
+| P4 | Gestión profesional | 3500 | 499 |
+
+Mensualidades históricas V1: 149/299/449/649 MXN + IVA; conservar contratos pactados sin recálculo.
 
 El superadministrador podrá configurar planes, precios en centavos, moneda, condiciones fiscales, vigencia, módulos adicionales, límites por módulo (p. ej., sucursales, usuarios, almacenamiento), promociones y precios especiales. Los valores de límites, descuentos y reglas de permanencia no se fijan aquí. Distinguir precio publicado, oferta especial y condiciones de la suscripción contratada; no modificar contratos existentes automáticamente. Separar suscripción comercial SaaS de cobros internos del negocio. No prometer facturación CFDI o pagos automáticos hasta implementar y validar alcance.
 
