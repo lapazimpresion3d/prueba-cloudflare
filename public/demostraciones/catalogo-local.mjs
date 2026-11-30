@@ -110,5 +110,5 @@ export function crearCatalogosLocales(almacen,paquete="p1") {
     });
     return guardar(id,lista);
   }
-  return {leer,crear,editar,eliminar,restaurar,importar,diagnostico:id=>repo(id).diagnostico(),exportar:id=>repo(id).exportar(),recuperar:(id,c,a)=>repo(id).recuperar(c,a),exportarBorrador:id=>repo(id).exportarBorrador(),descartarBorrador:id=>repo(id).descartarBorrador()};
+  return {leer,crear,editar,eliminar,restaurar,importar,diagnostico:id=>repo(id).diagnostico(),exportar:id=>repo(id).exportar(),validarCopia:(id,c)=>repo(id).validarCopia(c),recuperar:(id,c,a)=>repo(id).recuperar(c,a),exportarBorrador:id=>repo(id).exportarBorrador(),descartarBorrador:id=>repo(id).descartarBorrador()};
 }

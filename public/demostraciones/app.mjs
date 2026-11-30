@@ -1,26 +1,25 @@
 import {parametrosDemo,contextoRuta} from "./contexto-ruta.mjs";
+import {edicionCompartida,modulosRecuperables,montarRecuperacion} from "./recuperacion-panel.mjs";
 import {gruposIconos} from "./iconos-perfil.mjs";
 import {admiteCotizaciones} from "./cotizaciones-practica.mjs";
-import {montarInicioAdmin} from "./panel-admin.mjs?v=52t8g4";
+import {montarInicioAdmin} from "./panel-admin.mjs?v=52t9e3";
 import {admitePos} from "./pos-practica.mjs";
-import {montarEmpresa} from "./empresa-practica.mjs";
+import {montarEmpresa,almacenEmpresa,contextoEmpresa} from "./empresa-practica.mjs";
 import {admiteCuentas} from "./cuentas-practica.mjs";
 import {admiteCocina,admiteComandas} from "./cocina-practica.mjs";
 import {admiteMesas} from "./mesas-practica.mjs";
 import {planes,capacidades,importe} from "./config.mjs";
 import {establecimientos,obtenerEstablecimiento,filtrarCatalogo} from "./establecimientos.mjs";
 import {crearCatalogosLocales,centavosDesdeTexto,imagenOfertaSegura} from "./catalogo-local.mjs";
-import {crearPerfilesLocales,perfilPlano,validarImagenPerfil} from "./perfil-local.mjs?v=iconos-2";
+import {crearPerfilesLocales,perfilPlano,validarImagenPerfil} from "./perfil-local.mjs?v=52t9e3";
 import {optimizarImagenPerfil} from "./imagenes-perfil.mjs";
 import {enlacesDemo,enlaceCotizacion} from "./presentaciones.mjs";
 import {admitePedidos} from "./pedidos-practica.mjs";
 import {admiteCitas} from "./citas-practica.mjs";
 let almacenamiento;
 try { almacenamiento=window.sessionStorage; } catch {}
-const catalogos=crearCatalogosLocales(almacenamiento,()=>plan.id);
 const selectorIcono=document.getElementById("icono-perfil");
 for(const grupo of gruposIconos){const g=document.createElement("optgroup");g.label=grupo.nombre;for(const i of grupo.items)g.append(new Option(i.icono+"  "+i.etiqueta,i.icono));selectorIcono.append(g);}
-const perfiles=crearPerfilesLocales(almacenamiento,()=>plan.id);
 
 const $ = id=>document.getElementById(id);
 const crear=(tag,texto,clase)=>{const el=document.createElement(tag);if(texto!==undefined)el.textContent=texto;if(clase)el.className=clase;return el;};
@@ -30,10 +29,24 @@ const params=parametrosDemo();
 let negocio=obtenerEstablecimiento(params.get("negocio")) ?? establecimientos[0];
 let plan=planes.find(p=>p.id===params.get("plan")) ?? planes[0];
 const vistaAdmin=params.get("vista")==="administracion";
+const permiteRecuperacion=()=>vistaAdmin&&!params.has("rolVista")&&params.getAll("negocio").length===1&&params.getAll("plan").length===1&&params.get("negocio")===negocio.id&&params.get("plan")===plan.id;
+let edicion;
+if(permiteRecuperacion()){
+ try{
+  const superior=window.top,q=parametrosDemo(superior.location.href);
+  if(superior.location.origin===location.origin&&!q.has("rolVista")&&q.get("negocio")===negocio.id&&q.get("plan")===plan.id){
+   const simbolo=Symbol.for("lapaz.demo.edicion.recuperacion.v1");
+   const registro=superior[simbolo]??(superior[simbolo]=new Map());
+   edicion=edicionCompartida(registro,superior.sessionStorage,negocio.id,plan.id);
+  }
+ }catch{}
+}
+const catalogos=edicion?.catalogos??crearCatalogosLocales(almacenamiento,()=>plan.id);
+const perfiles=edicion?.perfiles??crearPerfilesLocales(almacenamiento,()=>plan.id);
 let vistaNegocio=false;
 const redirigirNegocio=params.get("vista")==="negocio"&&obtenerEstablecimiento(params.get("negocio"))&&planes.some(p=>p.id===params.get("plan"));
 if(redirigirNegocio)location.replace(enlacesDemo(negocio.id,plan.id).negocio);
-let editorAbierto=false, perfilAbierto=false, empresaAbierta=false;
+let editorAbierto=false, perfilAbierto=false, empresaAbierta=false,recuperacionAbierta=false,recuperacionUI=null;
 if(vistaAdmin)document.body.classList.add("modo-admin");
 let editando=null;
 let contextoServidor=null, consultaContexto=0, ocupada=false;
@@ -145,7 +158,7 @@ function renderTodo(reiniciarCategoria){
 function renderVista(){
   $("introduccion").hidden=$("selector-negocios").hidden=$("selector-planes").hidden=vistaNegocio||vistaAdmin;
   $("seccion-capacidades").hidden=vistaNegocio||vistaAdmin;
-  $("empresa-contexto").hidden=!vistaAdmin||!empresaAbierta||editorAbierto||perfilAbierto;$("admin-inicio").hidden=!vistaAdmin||empresaAbierta||editorAbierto||perfilAbierto;$("admin-empresa").setAttribute("aria-pressed",String(empresaAbierta&&!editorAbierto&&!perfilAbierto));$("admin-resumen").setAttribute("aria-pressed",String(vistaAdmin&&!empresaAbierta&&!editorAbierto&&!perfilAbierto));$("cabecera-admin").hidden=!vistaAdmin;$("acciones-comparador").hidden=vistaAdmin;
+  $("recuperacion-contexto").hidden=!permiteRecuperacion()||!recuperacionAbierta;$("admin-recuperacion").setAttribute("aria-pressed",String(recuperacionAbierta));$("empresa-contexto").hidden=!vistaAdmin||!empresaAbierta||editorAbierto||perfilAbierto||recuperacionAbierta;$("admin-inicio").hidden=!vistaAdmin||empresaAbierta||editorAbierto||perfilAbierto||recuperacionAbierta;$("admin-empresa").setAttribute("aria-pressed",String(empresaAbierta&&!editorAbierto&&!perfilAbierto));$("admin-resumen").setAttribute("aria-pressed",String(vistaAdmin&&!empresaAbierta&&!editorAbierto&&!perfilAbierto&&!recuperacionAbierta));$("cabecera-admin").hidden=!vistaAdmin;$("acciones-comparador").hidden=vistaAdmin;
   $("estado").hidden=vistaAdmin;$("perfil").hidden=vistaAdmin;$("seccion-catalogo").hidden=vistaAdmin;
   $("editor-servidor").hidden=false;$("enlace-original").hidden=vistaAdmin;
   if(vistaAdmin){$("titulo-barra").textContent="Panel de demostración";$("nombre-admin").textContent=perfiles.leer(negocio.id).nombre;$("admin-catalogo").setAttribute("aria-pressed",String(editorAbierto));$("admin-perfil").setAttribute("aria-pressed",String(perfilAbierto));}
@@ -195,10 +208,11 @@ $("vista-cliente").addEventListener("click",()=>{location.href=enlacesDemo(negoc
 $("vista-comparador").addEventListener("click",()=>{vistaNegocio=false;renderTodo(false);});
 $("abrir-editor").addEventListener("click",()=>{perfilAbierto=false;editorAbierto=true;renderVista();actualizarBotonesServidor();campo("nombre").focus();});
 $("cerrar-editor").addEventListener("click",()=>{editorAbierto=false;reiniciarFormulario();renderVista();$(vistaAdmin?"admin-catalogo":"abrir-editor").focus();});
-$("admin-empresa").addEventListener("click",()=>{editorAbierto=false;perfilAbierto=false;empresaAbierta=true;renderVista();});
-$("admin-resumen").addEventListener("click",()=>{empresaAbierta=false;if(editorAbierto){$("cerrar-editor").click();}if(perfilAbierto){$("cerrar-perfil").click();}renderVista();$("admin-resumen").focus();});
-$("admin-catalogo").addEventListener("click",()=>{if(negocio.giro==="turismo"){location.assign("/demostraciones/experiencias/?"+new URLSearchParams({negocio:negocio.id,plan:plan.id}));return;}empresaAbierta=false;perfilAbierto=false;editorAbierto=true;renderVista();campo("nombre").focus();});
-$("admin-perfil").addEventListener("click",()=>{empresaAbierta=false;editorAbierto=false;reiniciarFormulario();perfilAbierto=true;cargarPerfil();$("aviso-perfil").textContent="";renderVista();$("form-perfil").elements.namedItem("nombre").focus();});
+$("admin-empresa").addEventListener("click",()=>{recuperacionAbierta=false;editorAbierto=false;perfilAbierto=false;empresaAbierta=true;renderVista();});
+$("admin-resumen").addEventListener("click",()=>{recuperacionAbierta=false;empresaAbierta=false;if(editorAbierto){$("cerrar-editor").click();}if(perfilAbierto){$("cerrar-perfil").click();}renderVista();$("admin-resumen").focus();});
+$("admin-catalogo").addEventListener("click",()=>{recuperacionAbierta=false;if(negocio.giro==="turismo"){location.assign("/demostraciones/experiencias/?"+new URLSearchParams({negocio:negocio.id,plan:plan.id}));return;}empresaAbierta=false;perfilAbierto=false;editorAbierto=true;renderVista();campo("nombre").focus();});
+$("admin-perfil").addEventListener("click",()=>{recuperacionAbierta=false;empresaAbierta=false;editorAbierto=false;reiniciarFormulario();perfilAbierto=true;cargarPerfil();$("aviso-perfil").textContent="";renderVista();$("form-perfil").elements.namedItem("nombre").focus();});
+$("admin-recuperacion").addEventListener("click",()=>{if(!permiteRecuperacion()||!recuperacionUI)return;editorAbierto=perfilAbierto=empresaAbierta=false;recuperacionAbierta=true;recuperacionUI.actualizar();renderVista();recuperacionUI.enfocar();});
 function cargarPerfil(){
   const p=perfilPlano(perfiles.leer(negocio.id));
   generacionImagen++;
@@ -392,4 +406,8 @@ $("demo-guardar").addEventListener("click",()=>operarServidor("guardar"));
 $("buscar").addEventListener("input",renderCatalogo);
 $("tipo").addEventListener("change",renderCatalogo);
 $("categoria").addEventListener("change",renderCatalogo);
-if(!redirigirNegocio){renderTodo(true);if(vistaAdmin){let local;try{local=window.localStorage;}catch{}montarInicioAdmin({negocio,plan,catalogos,perfiles,empresaStorage:local});montarEmpresa($("empresa-contexto"),negocio.id,plan.id,local);renderVista();const destino={productos:"admin-catalogo",personal:"admin-empresa",perfil:"admin-perfil"}[params.get("seccion")];if(destino&&params.get("rolVista")!=="1")$(destino).click();}document.documentElement.dataset.demoLista="si";}
+if(!redirigirNegocio){renderTodo(true);if(vistaAdmin){let local;try{local=window.localStorage;}catch{}montarInicioAdmin({negocio,plan,catalogos,perfiles,empresaStorage:local});montarEmpresa($("empresa-contexto"),negocio.id,plan.id,local);
+ if(permiteRecuperacion()){recuperacionUI=montarRecuperacion($("recuperacion-contexto"),{id:negocio.id,plan:plan.id,nombre:negocio.nombre,modulos:modulosRecuperables({id:negocio.id,plan:plan.id,almacen:almacenamiento,local,catalogos,perfiles}),permitido:permiteRecuperacion,despues:clave=>{if(clave==="catalogo"||clave==="perfil"){renderPerfil();categorias();renderCatalogo();renderVista();}}});}
+ renderVista();const estadoEmpresa=almacenEmpresa(contextoEmpresa(negocio.id,plan.id),local).diagnostico().estado;
+ const destino=permiteRecuperacion()&&["corrupto","no_disponible"].includes(estadoEmpresa)?"admin-recuperacion":({productos:"admin-catalogo",personal:"admin-empresa",perfil:"admin-perfil",recuperacion:"admin-recuperacion"})[params.get("seccion")];
+ if(destino&&!params.has("rolVista")&&!$(destino).hidden)$(destino).click();}document.documentElement.dataset.demoLista="si";}

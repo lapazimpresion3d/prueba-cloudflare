@@ -15,7 +15,7 @@ export function contextoRuta(url){
  const modulo=cliente?[cliente==="citas"?"citas":"reservaciones"]:slug?(slug==="reservaciones"&&id==="bahia-tours"?["pasajeros"]:Object.hasOwn(modulosAmigables,slug)?modulosAmigables[slug]:null):null;
  if(slug&&!modulo)return null;
  if(!/^p[1-4]$/.test(plan)||q.has("negocio")&&q.get("negocio")!==id||q.has("vista")&&q.get("vista")!==(modulo?modulo[1]:admin?"administracion":"negocio"))return null;
- if(q.has("seccion")&&(!admin||modulo||!["productos","personal","perfil"].includes(q.get("seccion"))))return null;
+ if(q.has("seccion")&&(!admin||modulo||!["productos","personal","perfil","recuperacion"].includes(q.get("seccion"))||q.get("seccion")==="recuperacion"&&q.has("rolVista")))return null;
  if(q.has("rolVista")&&q.get("rolVista")!=="1")return null;
  const params=new URLSearchParams(q);params.set("negocio",id);params.set("plan",plan);if(modulo){if(modulo[1])params.set("vista",modulo[1]);else params.delete("vista");}else if(admin)params.set("vista","administracion");else params.delete("vista");
  return {id,plan,admin,params,modulo:modulo?.[0]??null};

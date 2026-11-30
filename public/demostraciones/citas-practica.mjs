@@ -57,7 +57,7 @@ export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=(
   if(!v||v.version!==1||v.establecimiento!==id||!Array.isArray(v.citas)||v.citas.length>MAX||new Set(v.citas.map(c=>c?.folio)).size!==v.citas.length||!v.citas.every(c=>validaCita(c,id)))throw Error("Agenda inválida.");
   return copia(v.citas);
  });
- const {leer,leerEstricto,diagnostico,exportar,recuperar}=historial;
+ const {leer,leerEstricto,diagnostico,exportar,validarCopia,recuperar}=historial;
  const guardar=citas=>historial.guardar({version:1,establecimiento:id,citas});
  function crear(catalogo,datos){
    const citas=leerEstricto(),p=serviciosCita(catalogo).find(x=>x.id===datos.servicio),slot=horariosCita(id,catalogo,citas,datos,ahora()).find(h=>h.inicio===datos.inicio);
@@ -72,5 +72,5 @@ export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=(
    if(!c||c.estado!==esperado||!transicionesCita(c.estado).includes(destino))throw Error("La cita cambió o la transición no está permitida.");
    c.estado=destino;c.historial.push({estado:destino,fecha:ahora()});guardar(citas);return copia(c);
  }
- return {leer,diagnostico,exportar,recuperar,crear,cambiar,restaurar:()=>guardar([])};
+ return {leer,diagnostico,exportar,validarCopia,recuperar,crear,cambiar,restaurar:()=>guardar([])};
 }

@@ -21,5 +21,5 @@ const titulosTurismo={
  "admin-rentabilidad-turismo":["Rentabilidad y promociones","Consultar costos, comisiones y resultados por salida"],
  "admin-calendario":["Calendario externo","Consultar sincronización y conflictos de agenda"]
 };
-const gruposTurismo=[["General",["admin-resumen"]],["Experiencias y reservaciones",["admin-catalogo","admin-turismo","admin-salidas","admin-abordaje"]],["Finanzas",["admin-economia-turismo","admin-rentabilidad-turismo"]],["Configuración",["admin-perfil","admin-empresa","admin-calendario","admin-auditoria"]],["Mi servicio digital",["admin-suscripcion","admin-soporte"]]];
+const gruposTurismo=[["General",["admin-resumen"]],["Experiencias y reservaciones",["admin-catalogo","admin-turismo","admin-salidas","admin-abordaje"]],["Finanzas",["admin-economia-turismo","admin-rentabilidad-turismo"]],["Configuración",["admin-perfil","admin-empresa","admin-calendario","admin-auditoria","admin-recuperacion"]],["Mi servicio digital",["admin-suscripcion","admin-soporte"]]];
 export function gruposPorGiro(giro,grupos){if(giro!=="turismo")return grupos;const mapa=new Map(grupos.flatMap(([,items])=>items.map(x=>[x[0],x])));return gruposTurismo.map(([g,ids])=>[g,ids.map(id=>mapa.get(id)).filter(Boolean).map(([id,n,d])=>[id,...(titulosTurismo[id]??[n,d])])]);}

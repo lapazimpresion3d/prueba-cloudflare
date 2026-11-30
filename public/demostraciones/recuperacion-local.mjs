@@ -25,10 +25,14 @@ export function historialLocalSeguro(storage,clave,limite,validar,inicial=()=>[]
   if(typeof raw!=="string"||raw.length>limite)throw error("El historial excede el límite de exportación local.");
   return {version:1,clave,contenido:raw};
  }
+ function validarCopia(copia){
+  if(!copia||typeof copia!=="object"||Array.isArray(copia)||copia.version!==1||copia.clave!==clave)throw error("La copia no corresponde a este negocio, plan y módulo.");
+  decodificar(copia.contenido);return true;
+ }
  function recuperar(copia,anterior=null){
-  if(!copia||copia.version!==1||copia.clave!==clave)throw error("La copia no corresponde a este negocio, plan y módulo.");
-  decodificar(copia.contenido);
+  validarCopia(copia);
   const raw=rawActual();
+  if(raw===null&&anterior!==null)throw error("El original cambió desde la descarga. Actualiza el diagnóstico.");
   if(raw!==null){
    let valido=true;try{decodificar(raw);}catch{valido=false;}
    if(valido)throw error("Ya existe un historial válido; no se sobrescribe.");
@@ -36,7 +40,7 @@ export function historialLocalSeguro(storage,clave,limite,validar,inicial=()=>[]
   }
   escribir(copia.contenido);
  }
- return {leerEstricto,leer:()=>{try{return leerEstricto();}catch{return inicial();}},diagnostico,guardar,exportar,recuperar};
+ return {leerEstricto,leer:()=>{try{return leerEstricto();}catch{return inicial();}},diagnostico,guardar,exportar,validarCopia,recuperar};
 }
 
 // Documentos editables: la memoria contiene únicamente borradores no persistidos.
@@ -65,7 +69,7 @@ export function documentoLocalVolatil(storage,clave,limite,validar,inicial,envol
   try{storage.setItem(clave,raw);}catch{borrador={valor:normal,contenido:raw,baseConocida:true,base:e.raw};return false;}
   borrador=null;return true;
  }
- return {leer,guardar,diagnostico,exportar:seguro.exportar,recuperar:seguro.recuperar,
+ return {leer,guardar,diagnostico,exportar:seguro.exportar,validarCopia:seguro.validarCopia,recuperar:(c,a)=>{if(borrador)throw Error("Conserva o descarta el borrador antes de recuperar.");return seguro.recuperar(c,a);},
   exportarBorrador:()=>borrador?{version:1,clave,contenido:borrador.contenido}:null,
   descartarBorrador:()=>{borrador=null;}};
 }

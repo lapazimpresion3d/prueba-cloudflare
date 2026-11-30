@@ -43,5 +43,5 @@ export function crearPerfilesLocales(almacen,paquete="p1"){
   function leer(id){return repo(id).leer();}
   function guardar(id,datos){return repo(id).guardar(validarPerfil(id,datos));}
   function restaurar(id){return guardar(id,perfilPlano(inicial(id)));}
-  return {leer,guardar,restaurar,diagnostico:id=>repo(id).diagnostico(),exportar:id=>repo(id).exportar(),recuperar:(id,c,a)=>repo(id).recuperar(c,a),exportarBorrador:id=>repo(id).exportarBorrador(),descartarBorrador:id=>repo(id).descartarBorrador()};
+  return {leer,guardar,restaurar,diagnostico:id=>repo(id).diagnostico(),exportar:id=>repo(id).exportar(),validarCopia:(id,c)=>repo(id).validarCopia(c),recuperar:(id,c,a)=>repo(id).recuperar(c,a),exportarBorrador:id=>repo(id).exportarBorrador(),descartarBorrador:id=>repo(id).descartarBorrador()};
 }

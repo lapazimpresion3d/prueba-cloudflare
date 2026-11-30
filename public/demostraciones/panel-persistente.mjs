@@ -10,9 +10,9 @@ export function destinoPersistente(url,origen,id,plan){
  const path=u.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,"");
  let key=null;
  if(path==="/demostraciones"&&u.searchParams.get("vista")==="administracion"){
-  const s=u.searchParams.get("seccion");key=s?({productos:"admin-catalogo",personal:"admin-empresa",perfil:"admin-perfil"})[s]:"admin-resumen";
+  const s=u.searchParams.get("seccion");key=s?({productos:"admin-catalogo",personal:"admin-empresa",perfil:"admin-perfil",recuperacion:"admin-recuperacion"})[s]:"admin-resumen";
  }else if(/^\/demostraciones\/[a-z-]+$/.test(path))key=rutaAdmin(path.split("/").at(-1),u.searchParams.get("vista"));
- return key&&enlacesAdmin(id,plan)[key]?{key,url:u}:null;
+ return key&&enlacesAdmin(id,plan)[key]&&!(key==="admin-recuperacion"&&u.searchParams.has("rolVista"))?{key,url:u}:null;
 }
 export function montarPanelPersistente(){
  if(window!==window.top||document.documentElement.dataset.panelPersistente)return;
@@ -45,6 +45,7 @@ export function montarPanelPersistente(){
  const permitido=dest=>{
   if(!dest)return null;
   const v=contextoVista(id,plan,q,localStorage);
+  if(dest.key==="admin-recuperacion")return !q.has("rolVista")&&!dest.url.searchParams.has("rolVista")?dest:null;
   if(v.invalida||v.activa&&!accesoVista(v.d,v.i,dest.key))return null;
   if(v.activa)dest.url=new URL(urlVista(dest.url.pathname+dest.url.search+dest.url.hash,v),location.origin);
   else if(dest.url.searchParams.get("rolVista")==="1")return null;
@@ -123,7 +124,7 @@ export function montarPanelPersistente(){
   const externo=b.id==="admin-catalogo"&&id==="bahia-tours";
   if(!frame&&!externo)return;
   const v=contextoVista(id,plan,q,localStorage);
-  if(abrir(urlVista(href,v))){e.preventDefault();e.stopImmediatePropagation();}
+  if(abrir(b.id==="admin-recuperacion"?href:urlVista(href,v))){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  window.addEventListener("popstate",()=>{if(!abrir(location.href,false))location.reload();});
 }

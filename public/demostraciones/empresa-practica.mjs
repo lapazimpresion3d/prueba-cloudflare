@@ -61,7 +61,7 @@ export function almacenEmpresa(c,storage){
  function persistir(v,restablecer=false){const {auditoria,...antes}=seguro.leerEstricto();const eventos=cambiosEmpresa(antes,v);if(restablecer)eventos.push(evento({modulo:"Configuración",objetivo:"Restablecimiento de personal y sucursales"}));seguro.guardar({...v,auditoria:agregarEventos(auditoria,eventos)});return v;}
  return {leer(){try{return leerEstricto();}catch{return inicial(c);}},leerEstricto,
   guardar:d=>persistir(validar(c,d)),restaurar:()=>persistir(inicial(c),true),
-  diagnostico:seguro.diagnostico,exportar:seguro.exportar,recuperar:seguro.recuperar};
+  diagnostico:seguro.diagnostico,exportar:seguro.exportar,validarCopia:seguro.validarCopia,recuperar:seguro.recuperar};
 }
 export function montarEmpresa(root,id,plan,storage){
  const c=contextoEmpresa(id,plan),a=almacenEmpresa(c,storage);
