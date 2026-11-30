@@ -112,3 +112,20 @@ body[data-estilo=mascotas]:has(.portada-practica) .hero{background:var(--hero);c
  .boton-agregar,.boton-pedido{min-height:44px}
  .con-carrito-flotante{scroll-padding-bottom:90px}
 }
+
+/* 52.T.9c.3: las pistas de grid no deben heredar el ancho intrínseco de su contenido. */
+@media(max-width:720px){
+ body[data-estilo] .hero,.nosotros,.contacto{grid-template-columns:minmax(0,1fr)}
+ .hero>* , .nosotros>* , .contacto>* , .producto>* , .destacados>*{min-width:0;max-width:100%}
+ .hero-texto,.producto-texto,.contacto,.destacados,.cabecera{overflow-wrap:anywhere}
+ .hero-arte,.arte-emblema,.portada-ilustrada{min-width:0;max-width:100%}
+ .hero-arte svg,.detalle-marca img{max-width:100%}
+ .arte-emblema{width:min(100%,210px)}
+ .principal,.boton-agregar,.boton-pedido{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .filtros label,.filtros select,.filtros input,.datos-pedido-demo select{min-width:0;max-width:100%}
+}
+@media(max-width:380px){
+ body[data-estilo=mascotas] .arte-emblema{aspect-ratio:auto}
+ .carrito-flotante{flex-wrap:wrap;justify-content:center}
+ .carrito-flotante>span{min-width:0}
+}

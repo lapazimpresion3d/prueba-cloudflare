@@ -25,6 +25,7 @@ jobs:
           node tests/browser-escaparate.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-rendimiento.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-accesibilidad.mjs || { cat /tmp/demos-worker.log; exit 1; }
+          node tests/browser-contraste.mjs || { cat /tmp/demos-worker.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
