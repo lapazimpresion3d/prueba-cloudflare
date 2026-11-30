@@ -1,5 +1,6 @@
+import {crearIntentoLocal,montarReintentoLocal} from "../intentos-locales.mjs";
 import {parametrosDemo} from "../contexto-ruta.mjs";
-import {crearSoportePractica,categorias,estados,impactos,filtrarSoporte,resumenSoporte} from "../soporte-practica.mjs";
+import {crearSoportePractica,validarSolicitud,categorias,estados,impactos,filtrarSoporte,resumenSoporte} from "../soporte-practica.mjs";
 import {enlacesDemo} from "../presentaciones.mjs";
 const $=id=>document.getElementById(id),q=parametrosDemo();
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
@@ -16,7 +17,10 @@ function iniciar(){
  for(const x of lista){const a=el("details",undefined,"soporte-ticket"),t=el("summary",x.id+" · "+x.titulo+" · "+estados[x.estado]);a.append(t,el("p",categorias[x.categoria]+" · "+x.modulo+" · Impacto: "+impactos[x.impacto]),el("p","Prioridad: "+(x.prioridad??"Por asignar")),el("p","Registro: "+fmt(x.creado)+" · Actualización: "+fmt(x.actualizado),"nota"),el("p",x.descripcion),el("h3","Conversación"));if(!x.mensajes.length)a.append(el("p","Sin respuestas registradas."));for(const m of x.mensajes){const b=el("article",undefined,"soporte-mensaje");b.append(el("strong",m.autor),el("p",m.texto),el("p",fmt(m.fecha),"nota"));a.append(b);}$("lista").append(a);}
  }
  for(const k of ["estado","categoria"])$(k).addEventListener("change",()=>{try{pintar();}catch(e){$("aviso").textContent=e.message;}});
- f.addEventListener("submit",e=>{e.preventDefault();try{const x=s.crear(Object.fromEntries(new FormData(f)));f.reset();$("estado").value="";$("categoria").value="";pintar();$("nueva").open=false;$("aviso").textContent="Solicitud ficticia "+x.id+" registrada en esta pestaña. No se envió a Lapazimpresion3d.";}catch(e){$("aviso").textContent=e.message;}});
+ const intento=crearIntentoLocal(sessionStorage,s.key+":intento-local",s.key,s.tieneOperacion,(d,op)=>s.crear(d,op));
+ function completada(x){f.reset();$("estado").value="";$("categoria").value="";pintar();$("nueva").open=false;$("aviso").textContent="Solicitud ficticia "+x.id+" registrada en esta pestaña. No se envió a Lapazimpresion3d.";}
+ const reintento=montarReintentoLocal($("aviso"),intento,{despues:completada,avisar:m=>$("aviso").textContent=m});
+ f.addEventListener("submit",e=>{e.preventDefault();try{completada(reintento.iniciar(validarSolicitud(s.ctx,Object.fromEntries(new FormData(f)))));}catch(e){$("aviso").textContent=e.message;}});
  for(const m of s.mantenimiento()){const a=el("article");a.append(el("h3",m.titulo),el("p",fmt(m.fecha),"nota"),el("p",m.detalle));$("mantenimiento").append(a);}
  pintar();$("contenido").hidden=false;
 }

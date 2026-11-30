@@ -1,3 +1,5 @@
+import {idOperacionValido} from "./operaciones-locales.mjs";
+import {solicitudCanonica} from "./integridad-pos.mjs";
 import {relojLocal,sumarDias,horaCita} from "./citas-practica.mjs";
 import {datosCitaDemo,seleccionCita} from "./clientes-practica.mjs";
 export const mesasComal=Object.freeze([2,2,4,4,8].map((capacidad,i)=>Object.freeze({id:String(i+1),nombre:"Mesa "+(i+1),capacidad})));
@@ -30,10 +32,10 @@ export function enlaceMesa(origen,plan,mesa,practica=false){
 export function crearReservasLocales(almacen,{plan="p2",ahora=()=>Date.now(),folio=()=>crypto.randomUUID()}={}){
  if(!admiteMesas("taqueria-el-comal",plan))throw Error("Paquete de reservaciones inválido.");
  const clave="lapaz:demo:reservas:v1:taqueria-el-comal:"+plan;
- function leer(){const raw=almacen.getItem(clave);if(!raw)return [];const v=JSON.parse(raw);if(!Array.isArray(v)||v.length>60)throw Error("Historial local inválido.");return v;}
+ function leer(){const raw=almacen.getItem(clave);if(raw==null)return [];if(typeof raw!=="string"||raw.length>150000)throw Error("Historial local inválido.");const v=JSON.parse(raw);if(!Array.isArray(v)||v.length>60||new Set(v.map(x=>x?.solicitud)).size!==v.length||v.some(x=>!x||!idOperacionValido(x.solicitud)||!Object.hasOwn(estadosReserva,x.estado)||!mesasComal.some(m=>m.id===x.mesa&&m.capacidad>=x.personas)||!Number.isInteger(x.personas)||x.personas<1||!/^\d{4}-\d{2}-\d{2}$/.test(x.fecha)||!Number.isInteger(x.inicio)||x.inicio<720||x.inicio%30!==0||x.fin!==x.inicio+90||x.fin>1320||!x.datosCliente?.cliente||typeof x.datosCliente.nota!=="string"))throw Error("Historial local inválido.");return v;}
  function guardar(v){almacen.setItem(clave,JSON.stringify(v));}
- function crear(d){const r=leer();if(r.length>=60)throw Error("Límite de 60 reservaciones.");const {seleccion,...v}=validarReserva(d,r,ahora());const c={...v,solicitud:d.solicitud||folio(),estado:"pendiente"};if(r.some(x=>x.solicitud===c.solicitud))throw Error("Solicitud repetida.");guardar([c,...r]);return c;}
+ function crear(d){const r=leer(),solicitud=d.solicitud??folio();if(!idOperacionValido(solicitud))throw Error("Identificador de solicitud inválido.");const anterior=r.find(x=>x.solicitud===solicitud);if(anterior){const firma=x=>solicitudCanonica({fecha:x.fecha,personas:x.personas,mesa:x.mesa,inicio:x.inicio,datosCliente:x.datosCliente});if(d.solicitud===undefined||firma(anterior)!==firma({...d,datosCliente:datosCitaDemo(d.datosCliente)}))throw Error("Identificador de solicitud ya utilizado.");return anterior;}if(r.length>=60)throw Error("Límite de 60 reservaciones.");const {seleccion,...v}=validarReserva(d,r,ahora());const c={...v,solicitud,estado:"pendiente"};guardar([c,...r]);return c;}
  function cambiar(id,esperado,destino){const r=leer(),c=r.find(x=>x.solicitud===id);if(!c||c.estado!==esperado||!transicionesReserva(esperado).includes(destino))throw Error("Estado actualizado o transición inválida.");c.estado=destino;guardar(r);return c;}
- return {leer,crear,cambiar};
+ return {leer,tieneOperacion:op=>leer().some(x=>x.solicitud===op),crear,cambiar};
 }
 export {relojLocal,sumarDias,horaCita};

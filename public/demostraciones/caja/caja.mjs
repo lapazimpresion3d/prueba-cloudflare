@@ -1,3 +1,4 @@
+import {crearIntentoLocal,montarReintentoLocal} from "../intentos-locales.mjs";
 import {parametrosDemo} from "../contexto-ruta.mjs";
 import {nombreRolEmpleado} from "../empresa-practica.mjs";
 import {comprobanteCorte} from "../comprobantes-practica.mjs";
@@ -30,11 +31,15 @@ try{
   if(actual){$("turno").textContent=actual.id+" · Empleado "+(actual.empleado+1);$("movimientos").hidden=ctx.rol==="cajero";$("cerrar").disabled=ctx.rol==="cajero"&&actual.empleado!==a[1];$("totales").replaceChildren(...Object.entries({...campos,...(actual.resumen.anticiposAplicados?{anticiposAplicados:"Anticipos previos aplicados (no caja)"}:{})}).map(([k,n])=>{const div=el("div");div.append(el("span",n),el("strong",importe(actual.resumen[k])));return div;}));$("lista-movimientos").replaceChildren(...actual.movimientos.map(m=>el("p",m.tipo+" · "+m.motivo+" · "+importe(m.importe))));diferencia();}
   $("historial").replaceChildren(...ts.filter(t=>t.estado==="cerrado").map(t=>{const div=el("div"),b=el("button","Ver corte");b.type="button";b.onclick=()=>corte(t);div.append(el("p",t.id+" · "+importe(t.resumen.totalVentas)+" · Diferencia "+importe(t.cierre.diferencia)),b);return div;}));
  }
- function hacer(fn){try{fn();render();aviso("Operación registrada.");}catch(e){aviso(e.message);}}
+ const clave="lapaz:pos:practica:v1:"+id+":"+plan,funciones={apertura:store.abrir,movimiento:store.mover,cierre:store.cerrar};
+ function contextoOriginal(d){const a=actor();if(!Object.hasOwn(funciones,d.tipo)||!Array.isArray(d.args)||a[0]!==d.args[0]||a[1]!==d.args[1])throw Error("Selecciona la sucursal y empleado originales.");}
+ const intento=crearIntentoLocal(sessionStorage,clave+":intento-caja",clave,(op,d)=>{contextoOriginal(d);return store.tieneOperacionCaja(op,d.tipo,...d.args.slice(0,2));},(d,op)=>{contextoOriginal(d);return {tipo:d.tipo,t:funciones[d.tipo](...d.args,op)};});
+ function completada({tipo,t}){if(tipo==="movimiento")$("importe").value="";if(tipo==="cierre"){corte({...t,resumen:t.cierre.resumen});$("contado").value="";}render();aviso("Operación registrada.");}
+ const reintento=montarReintentoLocal($("aviso"),intento,{despues:completada,avisar:aviso});
+ function hacer(tipo,args){try{completada(reintento.iniciar({tipo,args:args()}));}catch(e){aviso(e.message);}}
  $("sucursal").onchange=()=>{empleados();$("corte").hidden=true;$("contado").value="";render();};$("empleado").onchange=render;$("tipo").onchange=motivos;$("contado").oninput=diferencia;
- $("abrir").onclick=()=>hacer(()=>store.abrir(...actor(),centavosCobro($("fondo").value)));
- const pendientes={};function ejecutarUnaVez(tipo,args,fn){const firma=JSON.stringify(args);if(pendientes[tipo]?.firma!==firma)pendientes[tipo]={firma,id:crypto.randomUUID()};const r=fn(...args,pendientes[tipo].id);delete pendientes[tipo];return r;}
- $("mover").onclick=()=>hacer(()=>{ejecutarUnaVez("movimiento",[...actor(),$("tipo").value,centavosCobro($("importe").value),$("motivo").value],store.mover);$("importe").value="";});
- $("cerrar").onclick=()=>{if(confirm("¿Cerrar turno de prueba? No podrá modificarse después."))hacer(()=>{const t=ejecutarUnaVez("cierre",[...actor(),centavosCobro($("contado").value)],store.cerrar);corte({...t,resumen:t.cierre.resumen});$("contado").value="";});};
+ $("abrir").onclick=()=>hacer("apertura",()=>[...actor(),centavosCobro($("fondo").value)]);
+ $("mover").onclick=()=>hacer("movimiento",()=>[...actor(),$("tipo").value,centavosCobro($("importe").value),$("motivo").value]);
+ $("cerrar").onclick=()=>{if(confirm("¿Cerrar turno de prueba? No podrá modificarse después."))hacer("cierre",()=>[...actor(),centavosCobro($("contado").value)]);};
  motivos();render();$("contenido").hidden=false;
 }catch(e){$("aviso").textContent=e.message;}

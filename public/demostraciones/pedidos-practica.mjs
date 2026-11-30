@@ -1,3 +1,4 @@
+import {operacionRegistro,validarOperacionesRegistros,metadatosOperacion} from "./operaciones-locales.mjs";
 import {historialLocalSeguro} from "./recuperacion-local.mjs";
 import {aplicarCobro,validarCambioPedido,referenciaRepetida} from "./cobros-practica.mjs";
 import {cotizarEntregaDemo,entregaConfirmada} from "./entrega-practica.mjs";
@@ -64,18 +65,20 @@ export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio
   const clave=PREFIJO+id+":"+plan;
   const historial=historialLocalSeguro(almacen,clave,400000,v=>{
     if(!v||v.version!==1||v.establecimiento!==id||!Array.isArray(v.pedidos)||v.pedidos.length>MAX_PEDIDOS||new Set(v.pedidos.map(p=>p?.folio)).size!==v.pedidos.length||!v.pedidos.every(p=>pedidoValido(p,id)))throw Error("Historial inválido.");
-    return copiar(v.pedidos);
+    return copiar(validarOperacionesRegistros(v.pedidos));
   });
   const {leer,leerEstricto,diagnostico,exportar,validarCopia,recuperar}=historial;
   const guardar=pedidos=>historial.guardar({version:1,establecimiento:id,pedidos});
-  function crear(catalogo,lineas,modalidad,datosCliente,horario="actual"){
+  function crear(catalogo,lineas,modalidad,datosCliente,horario="actual",operacion,esperado){
+    const pedidos=leerEstricto(),op=operacionRegistro(pedidos,operacion,{lineas,modalidad,datosCliente,horario,esperado});
+    if(op.previa)return copiar(op.previa);
     const resumen=resumirPedidoConfirmado(id,catalogo,lineas,modalidad,datosCliente,horario,ahora());
+    if(esperado!==undefined&&JSON.stringify(resumen)!==esperado)throw Error("El pedido o sus precios cambiaron. Revisa la solicitud.");
     if(!resumen.detalle.length)throw Error("Agrega al menos un producto.");
-    const pedidos=leerEstricto();
     if(pedidos.length>=MAX_PEDIDOS)throw Error("Límite de 30 pedidos de práctica. Restablece el historial desde el panel.");
     const f="DEMO-"+folio();
     if(!/^DEMO-[a-zA-Z0-9-]{1,80}$/.test(f)||pedidos.some(p=>p.folio===f))throw Error("No se pudo asignar un folio. Intenta de nuevo.");
-    const p={...resumen,...(datosCliente===undefined?{}:{datosCliente:datosPedidoDemo(datosCliente,modalidad,obtenerEstablecimiento(id).giro)}),folio:f,estado:"recibido",creado:ahora(),historial:[{estado:"recibido",fecha:ahora()}]};
+    const p={...resumen,...op.metadatos,...(datosCliente===undefined?{}:{datosCliente:datosPedidoDemo(datosCliente,modalidad,obtenerEstablecimiento(id).giro)}),folio:f,estado:"recibido",creado:ahora(),historial:[{estado:"recibido",fecha:ahora()}]};
     guardar([p,...pedidos]);return copiar(p);
   }
   function cambiar(folio,estadoEsperado,destino){
@@ -85,5 +88,5 @@ export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio
     p.estado=destino;p.historial.push({estado:destino,fecha:ahora()});guardar(pedidos);return copiar(p);
   }
   function cobrar(folio,d){const pedidos=leerEstricto(),i=pedidos.findIndex(x=>x.folio===folio);if(i<0)throw Error("Pedido no encontrado.");const p=aplicarCobro(pedidos[i],d,ahora());if(referenciaRepetida(pedidos,p,p.cobro))throw Error("Este folio de transferencia ya está registrado en otro pedido.");pedidos[i]=p;guardar(pedidos);return copiar(p);}
-  return {leer,diagnostico,exportar,validarCopia,recuperar,crear,cambiar,cobrar,restaurar:()=>guardar([])};
+  return {leer,diagnostico,exportar,validarCopia,recuperar,tieneOperacion:op=>leerEstricto().some(p=>p.operacionLocal===op),crear,cambiar,cobrar,restaurar:()=>guardar([])};
 }

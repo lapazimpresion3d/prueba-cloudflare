@@ -22,6 +22,7 @@ jobs:
           curl -fsS http://127.0.0.1:8787/demostraciones/ejemplos/ >/dev/null
           node tests/browser-panel.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-recuperacion.mjs || { cat /tmp/demos-worker.log; exit 1; }
+          node tests/browser-intentos.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-estabilidad.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-escaparate.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-rendimiento.mjs || { cat /tmp/demos-worker.log; exit 1; }

@@ -1,3 +1,4 @@
+import {operacionRegistro,validarOperacionesRegistros,metadatosOperacion} from "./operaciones-locales.mjs";
 import {historialLocalSeguro} from "./recuperacion-local.mjs";
 import {datosCitaDemo} from "./clientes-practica.mjs";
 // Agenda local ficticia. Nunca consulta ni modifica la agenda operativa de El Comal.
@@ -55,16 +56,19 @@ export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=(
  const clave="lapaz:demo:citas:v1:"+id+":"+plan;
  const historial=historialLocalSeguro(almacen,clave,120000,v=>{
   if(!v||v.version!==1||v.establecimiento!==id||!Array.isArray(v.citas)||v.citas.length>MAX||new Set(v.citas.map(c=>c?.folio)).size!==v.citas.length||!v.citas.every(c=>validaCita(c,id)))throw Error("Agenda inválida.");
-  return copia(v.citas);
+  return copia(validarOperacionesRegistros(v.citas));
  });
  const {leer,leerEstricto,diagnostico,exportar,validarCopia,recuperar}=historial;
  const guardar=citas=>historial.guardar({version:1,establecimiento:id,citas});
- function crear(catalogo,datos){
-   const citas=leerEstricto(),p=serviciosCita(catalogo).find(x=>x.id===datos.servicio),slot=horariosCita(id,catalogo,citas,datos,ahora()).find(h=>h.inicio===datos.inicio);
+ function crear(catalogo,datos,operacion){
+   const citas=leerEstricto(),op=operacionRegistro(citas,operacion,{servicio:datos.servicio,recurso:datos.recurso,fecha:datos.fecha,inicio:datos.inicio,datosCliente:datos.datosCliente,precioEsperado:datos.precioEsperado,duracionEsperada:datos.duracionEsperada});
+   if(op.previa)return copia(op.previa);
+   const p=serviciosCita(catalogo).find(x=>x.id===datos.servicio),slot=horariosCita(id,catalogo,citas,datos,ahora()).find(h=>h.inicio===datos.inicio);
+   if(p&&(datos.precioEsperado!==undefined&&datos.precioEsperado!==p.precioCentavos||datos.duracionEsperada!==undefined&&datos.duracionEsperada!==p.duracionMinutos))throw Error("Precio o duración cambiaron. Revisa la cita.");
    if(!p||!slot)throw Error("Horario no disponible. Selecciona otro.");
    if(citas.length>=MAX)throw Error("Límite de 60 citas de práctica. Restablece la agenda desde el panel.");
    const f="CITA-"+folio();if(!/^CITA-[a-zA-Z0-9-]{1,80}$/.test(f)||citas.some(c=>c.folio===f))throw Error("Folio inválido o repetido.");
-   const c={...(datos.datosCliente===undefined?{}:{datosCliente:datosCitaDemo(datos.datosCliente)}),folio:f,servicio:p.id,nombreServicio:p.nombre,precioCentavos:p.precioCentavos,recurso:datos.recurso,fecha:datos.fecha,...slot,estado:"pendiente",historial:[{estado:"pendiente",fecha:ahora()}]};
+   const c={...op.metadatos,...(datos.datosCliente===undefined?{}:{datosCliente:datosCitaDemo(datos.datosCliente)}),folio:f,servicio:p.id,nombreServicio:p.nombre,precioCentavos:p.precioCentavos,recurso:datos.recurso,fecha:datos.fecha,...slot,estado:"pendiente",historial:[{estado:"pendiente",fecha:ahora()}]};
    guardar([c,...citas]);return copia(c);
  }
  function cambiar(folio,esperado,destino){
@@ -72,5 +76,5 @@ export function crearCitasPractica(almacen,id,plan,{ahora=()=>Date.now(),folio=(
    if(!c||c.estado!==esperado||!transicionesCita(c.estado).includes(destino))throw Error("La cita cambió o la transición no está permitida.");
    c.estado=destino;c.historial.push({estado:destino,fecha:ahora()});guardar(citas);return copia(c);
  }
- return {leer,diagnostico,exportar,validarCopia,recuperar,crear,cambiar,restaurar:()=>guardar([])};
+ return {leer,diagnostico,exportar,validarCopia,recuperar,tieneOperacion:op=>leerEstricto().some(c=>c.operacionLocal===op),crear,cambiar,restaurar:()=>guardar([])};
 }

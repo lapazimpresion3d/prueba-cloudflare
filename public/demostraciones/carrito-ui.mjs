@@ -1,3 +1,4 @@
+import {crearIntentoLocal,montarReintentoLocal} from "./intentos-locales.mjs";
 import {origenDemostracion,textoDemostracion} from "./modo-demostracion.mjs";
 import {estadoCobro,nombresCobro} from "./cobros-practica.mjs";
 import {zonasEntregaDemo,horarioEntregaDemo} from "./entrega-practica.mjs";
@@ -21,6 +22,8 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   try{preferencia=almacen?.getItem(claveModo);servidor=preferencia==="servidor";const p=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(p?.datos?.solicitud&&Array.isArray(p.datos.lineas)){pendiente=p;servidor=true;}else if(p?.solicitud&&Array.isArray(p.lineas)){pendiente={datos:p,expira:null};servidor=true;}}catch{}
   preferencia=origenDemostracion({visita:!!visita,pendiente:!!pendiente});servidor=preferencia==="servidor";
   function guardarPendiente(p){if(!almacen)throw Error("No se puede conservar el identificador del pedido. Habilita el almacenamiento de la pestaña.");if(p)almacen.setItem(clavePendiente,JSON.stringify(p));else almacen.removeItem(clavePendiente);pendiente=p;}
+  const intentoLocal=crearIntentoLocal(almacen,clave+":intento-local","lapaz:demo:pedidos:v1:"+datos.id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear(datos.catalogo,d.lineas,d.modalidad,d.cliente,d.horario,op,d.esperado));
+  const reintentoLocal=montarReintentoLocal($("aviso-carrito"),intentoLocal,{permitir:()=>!visita&&!pendiente&&!servidor&&!enviando,avisar:m=>aviso(m),despues:p=>{lineas=[];persistir();render();seguimiento();aviso("Pedido de práctica recuperado · "+p.folio);}});
   function guardarModo(){preferencia=servidor?"servidor":"local";try{almacen?.setItem(claveModo,preferencia);}catch{}}
   try{
     const v=JSON.parse(almacen?.getItem(clave)||"null");
@@ -157,7 +160,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   }
   $("modalidad-pedido").addEventListener("change",()=>{aviso("");render();});
   $("vaciar-carrito").addEventListener("click",()=>{if(enviando||pendiente)return;lineas=[];persistir();aviso("Carrito vacío.");render();});
-  $("activar-pedidos").addEventListener("click",async()=>{if(visita||comprobando||enviando||conectando||pendiente)return;conectando=true;render();try{await remoto.conectar();const v=await remoto.leerEstado();expira=v.expira;configurado=true;servidor=true;guardarModo();aviso("Sesión en servidor activada. Los pedidos locales no se importan.");await seguimiento();}catch(e){aviso(e.message);}finally{conectando=false;render();}});
+  $("activar-pedidos").addEventListener("click",async()=>{try{reintentoLocal.exigirLibre();}catch(e){aviso(e.message);return;}if(visita||comprobando||enviando||conectando||pendiente)return;conectando=true;render();try{await remoto.conectar();const v=await remoto.leerEstado();expira=v.expira;configurado=true;servidor=true;guardarModo();aviso("Sesión en servidor activada. Los pedidos locales no se importan.");await seguimiento();}catch(e){aviso(e.message);}finally{conectando=false;render();}});
   $("pedidos-locales").addEventListener("click",()=>{if(visita||comprobando||enviando||pendiente||conectando)return;servidor=false;guardarModo();aviso("Práctica local activa.");render();seguimiento();});
   let revision=null;
   const dialogo=$("revision-pedido-demo");
@@ -165,6 +168,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
   dialogo.addEventListener("close",()=>{revision=null;const boton=$("enviar-pedido");if(!boton.disabled&&boton.isConnected)boton.focus({preventScroll:true});});
   $("enviar-pedido").addEventListener("click",async()=>{
     if(pendiente){await enviar();return;}
+    try{reintentoLocal.exigirLibre();}catch(e){aviso(e.message);return;}
     if(comprobando||enviando||conectando)return;
     try{
      const d=datosCliente(),r=resumenConfirmado(d);
@@ -183,7 +187,7 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
     if(visita&&!visitaAbierta&&!pendiente){aviso("Cuenta cerrada o no disponible. Regresa a cuentas de mesa.");return;}
     if(comprobando||enviando||conectando||servidor&&configurado!==true||!servidor&&configurado===null&&preferencia!=="local")return;enviando=true;render();
     try{
-      let p;const clienteNuevo=pendiente?null:datosCliente();
+      let p;reintentoLocal.exigirLibre();const clienteNuevo=pendiente?null:datosCliente();
       if(servidor){
         if(pendiente&&pendiente.expira===null)throw Error("Reintento anterior sin sesión identificada. Consulta el historial antes de descartarlo.");
         if(!pendiente&&expira===null){if(visita)throw Error("La cuenta requiere la sesión original del encargado. Vuelve al panel de cuentas.");await remoto.conectar();}
@@ -193,14 +197,14 @@ export function iniciarCarrito(datos,plan,practica,mesa=null,visita=null){
         const resultado=await remoto.crear(pendiente.datos);p=resultado.pedido;
         if(!p||p.solicitud!==pendiente.datos.solicitud)throw Error("No se pudo confirmar el pedido. Reintenta con el mismo identificador.");
         guardarPendiente(null);
-      }else{p=repo.crear(datos.catalogo,lineas,$("modalidad-pedido").value,clienteNuevo,modoHorario());guardarModo();}
+      }else{p=reintentoLocal.iniciar({lineas,modalidad:$("modalidad-pedido").value,cliente:clienteNuevo,horario:modoHorario(),esperado:JSON.stringify(resumenConfirmado(clienteNuevo))});guardarModo();}
       lineas=[];persistir();await seguimiento();aviso("Pedido de práctica "+"registrado"+". "+p.folio+" · No se envió a un negocio real.");
       $("seccion-seguimiento").scrollIntoView({block:"start"});
     }catch(e){
       // Un 5xx o fallo de red no confirma el resultado: conservar la misma solicitud.
-      if(pendiente&&[400,403,409,413,415].includes(e.status)){try{guardarPendiente(null);}catch{}}
+      // No descartar automáticamente un resultado remoto incierto, ni siquiera ante 4xx.
       aviso(e.message+(pendiente?" Reintenta el mismo pedido; no se creará uno nuevo.":""));
-    }finally{enviando=false;render();}
+    }finally{enviando=false;render();reintentoLocal.actualizar();}
   }
   async function detectar(){
     if(enviando||conectando)return;

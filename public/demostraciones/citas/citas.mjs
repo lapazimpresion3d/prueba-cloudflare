@@ -1,3 +1,4 @@
+import {crearIntentoLocal,montarReintentoLocal} from "../intentos-locales.mjs";
 import {parametrosDemo,urlClienteAmigable,urlAdminAmigable} from "../contexto-ruta.mjs";
 import {textoDemostracion} from "../modo-demostracion.mjs";
 import {guardiaOperacion,limitarRepositorio,permisoAgenda} from "../guardia-operacion.mjs";
@@ -39,6 +40,8 @@ if(!negocio||!admiteCitas(id,plan)){
  try{preferencia=["local","servidor"].includes(q.get("origen"))?q.get("origen"):almacen?.getItem(claveModo);servidor=preferencia==="servidor";const v=JSON.parse(almacen?.getItem(clavePendiente)||"null");if(v?.datos?.solicitud&&Number.isSafeInteger(v.expira)){pendiente=v;servidor=true;}}catch{}
  if(!pendiente||guardia.restringida){preferencia="local";servidor=false;}if(guardia.restringida){pendiente=null;$("activar-citas").hidden=true;$("restaurar").hidden=true;}
  function modo(){if(guardia.restringida)return;preferencia=servidor?"servidor":"local";try{almacen?.setItem(claveModo,preferencia);}catch{}}
+ const intentoLocal=crearIntentoLocal(almacen,clavePendiente+":local","lapaz:demo:citas:v1:"+id+":"+plan,repo.tieneOperacion,(d,op)=>repo.crear(catalogo,d,op));
+ const reintentoLocal=admin?null:montarReintentoLocal($("aviso"),intentoLocal,{permitir:()=>!servidor&&!pendiente&&!ocupado&&!creando&&!guardia.restringida,avisar:m=>aviso(m),despues:c=>{elegido=null;aviso("Cita de práctica recuperada · "+c.folio);$("ir-agenda").hidden=false;actualizar();}});
  function guardarPendiente(v){if(!almacen)throw Error("Habilita el almacenamiento para conservar la solicitud.");if(v)almacen.setItem(clavePendiente,JSON.stringify(v));else almacen.removeItem(clavePendiente);pendiente=v;}
  const citasActuales=()=>servidor?copiaRemota:repo.leer();
  function controles(){
@@ -135,7 +138,7 @@ if(!negocio||!admiteCitas(id,plan)){
   e.preventDefault();if(admin||comprobando||creando||ocupado||(!pendiente&&elegido===null))return;
   creando=true;render();
   try{
-   let c;
+   let c;reintentoLocal.exigirLibre();
    if(servidor){
     const v=expira===null&&!pendiente?await remoto.conectar():await remoto.leer();expira=v.expira;copiaRemota=v.citas;listaValida=true;remotoDisponible=true;remotoConsultado=true;modo();
     if(pendiente&&pendiente.expira!==expira)throw Error("La sesión del reintento caducó. No se reenviará en otra sesión. Descarta el reintento.");
@@ -143,11 +146,11 @@ if(!negocio||!admiteCitas(id,plan)){
     const resultado=await remoto.crear(pendiente.datos);c=resultado.cita;
     if(!c||c.solicitud!==pendiente.datos.solicitud)throw Error("No se confirmó la cita. Reintenta.");
     guardarPendiente(null);
-   }else{c=repo.crear(catalogo,solicitudCompleta());modo();}
+   }else{const d=solicitudCompleta(),p=servicios.find(x=>x.id===d.servicio);if(!p)throw Error("Servicio no disponible.");c=reintentoLocal.iniciar({...d,precioEsperado:p.precioCentavos,duracionEsperada:p.duracionMinutos});modo();}
    elegido=null;aviso("Cita de práctica "+(servidor?"guardada en servidor":"creada localmente")+" · "+c.folio);
    $("ir-agenda").hidden=false;
-  }catch(e){if(pendiente&&[400,403,409,413,415].includes(e.status)){try{guardarPendiente(null);}catch{}}aviso(e.message+(pendiente?" Conserva o reintenta la solicitud pendiente.":""));}
-  finally{creando=false;await actualizar();}
+  }catch(e){aviso(e.message+(pendiente?" Conserva o reintenta la solicitud pendiente.":""));}
+  finally{creando=false;await actualizar();reintentoLocal.actualizar();}
  });
  for(const k of ["filtro-fecha","filtro-recurso","filtro-estado"])$(k).addEventListener("change",render);
  $("actualizar").addEventListener("click",()=>{if(!comprobando&&!ocupado&&!creando)iniciarAgenda();});
