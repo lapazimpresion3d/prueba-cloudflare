@@ -1,4 +1,4 @@
-import {operacionLocal} from "./integridad-pos.mjs";
+import {operacionLocal,validarDiarioOperaciones} from "./integridad-pos.mjs";
 import {alertasVacias,validarAlertas,configurarAlertas,generarAlertas,actualizarAlertas,leerAlerta,reglasAlertas} from "./alertas-practica.mjs";
 import {admitePedidos,crearPedidosPractica} from "./pedidos-practica.mjs";
 import {admiteCitas,crearCitasPractica} from "./citas-practica.mjs";
@@ -65,7 +65,7 @@ export function crearPosPractica(storage,id,plan,{empresaStorage=storage,ahora=D
   if(raw.length>2000000)throw Error("Historial de práctica demasiado grande.");
   const v=JSON.parse(raw),d=Array.isArray(v)?{version:2,ventas:v,turnos:[]}:v;
   if(!d||d.version!==2||!Array.isArray(d.ventas)||d.ventas.length>LIM||!Array.isArray(d.turnos)||d.turnos.length>50||d.ventas.some(x=>!x||typeof x.folio!=="string"||!Array.isArray(x.detalle)||!["vendido","cancelado"].includes(x.estado))||d.turnos.some(t=>!t||typeof t.id!=="string"||!dinero(t.fondo)||!Array.isArray(t.movimientos)||t.movimientos.length>100||!["abierto","cerrado"].includes(t.estado)))throw Error("Historial de práctica inválido.");
-  d.inventario=validarInventario(d.inventario??inventarioVacio());d.compras=validarCompras(d.compras??comprasVacias());d.recetas=validarRecetas(d.recetas??recetasVacias());d.cotizaciones=validarCotizaciones(d.cotizaciones??[]);d.fidelizacion=validarFidelizacion(d.fidelizacion??fidelizacionVacia());return copy(d);
+  validarDiarioOperaciones(d.operaciones??[]);d.inventario=validarInventario(d.inventario??inventarioVacio());d.compras=validarCompras(d.compras??comprasVacias());d.recetas=validarRecetas(d.recetas??recetasVacias());d.cotizaciones=validarCotizaciones(d.cotizaciones??[]);d.fidelizacion=validarFidelizacion(d.fidelizacion??fidelizacionVacia());return copy(d);
  }
  function guardar(d){const raw=JSON.stringify(d);if(raw.length>2000000)throw Error("Límite de almacenamiento de práctica alcanzado.");storage.setItem(key,raw);}
  function abierto(d,s){return d.turnos.find(t=>t.sucursal===s&&t.estado==="abierto");}

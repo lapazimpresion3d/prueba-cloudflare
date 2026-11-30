@@ -1,0 +1,2 @@
+# 52.T.9d.2 — Seguridad de operaciones
+Se refuerza validación del diario local de idempotencia: IDs únicos, tipos, firmas, resultados y profundidad de solicitud. Se evita resucitar pedidos de caché cuando la clave fue retirada. Pruebas negativas nuevas. Revisión confirmó validaciones existentes de cantidades, precios, estados, JPEG estructural y clientes ficticios. No implica integridad criptográfica ni protección frente a manipulación deliberada del navegador. Pendientes rutas técnicas, auditoría XSS y persistencia remota. Sin despliegue.

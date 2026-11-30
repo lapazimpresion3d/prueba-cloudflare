@@ -65,7 +65,8 @@ export function crearPedidosPractica(almacen,id,plan,{ahora=()=>Date.now(),folio
   function leer(){
     try{
       const raw=almacen?.getItem(clave);
-      if(raw&&raw.length<=400000){
+      if(raw===null||raw===undefined){memoria={version:1,establecimiento:id,pedidos:[]};}
+      else if(raw.length<=400000){
         const v=JSON.parse(raw);
         if(v.version===1&&v.establecimiento===id&&Array.isArray(v.pedidos)&&v.pedidos.length<=MAX_PEDIDOS&&new Set(v.pedidos.map(p=>p?.folio)).size===v.pedidos.length&&v.pedidos.every(p=>pedidoValido(p,id)))memoria=v;
       }
