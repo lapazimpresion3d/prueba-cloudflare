@@ -243,3 +243,7 @@ Pagos múltiples, subcuentas, anulaciones, reasignaciones y comprobantes program
 - Ejecución 45990181007 (b283b88): 9/9 SQLite y 132/132 JavaScript, sin fallos. Se confirma la corrección de fixtures.
 - Se añaden flags de disponibilidad de pagos múltiples y terminales a /api/demo/contexto y a la página de verificación. No certifican pruebas de uso.
 - No se dispone de acceso administrativo a Cloudflare D1; aplicación de migraciones 0007–0014, verificación remota y pruebas de navegador pendientes. Mantener Point exclusivamente simulado.
+
+
+## 52.T.11 — Pedidos directos y entregas a domicilio (planificado)
+Ampliación posterior a 52.T.9 y 52.T.10. Canal propio complementario a marketplaces; avisos, preparación, pedidos programados, zonas, reparto propio, pagos, PWA, fidelización e integración logística opcional. Alcance y criterios en [docs/plan-52.T.11-pedidos-directos.md](docs/plan-52.T.11-pedidos-directos.md). No implica cambios de precio, disponibilidad comercial ni activación de servicios externos.
