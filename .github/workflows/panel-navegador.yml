@@ -8,7 +8,7 @@ permissions:
 jobs:
   navegador:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +24,7 @@ jobs:
           node tests/browser-estabilidad.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-escaparate.mjs || { cat /tmp/demos-worker.log; exit 1; }
           node tests/browser-rendimiento.mjs || { cat /tmp/demos-worker.log; exit 1; }
+          node tests/browser-accesibilidad.mjs || { cat /tmp/demos-worker.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

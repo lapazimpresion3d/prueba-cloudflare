@@ -1,3 +1,4 @@
+import {prepararAccesibilidad} from "./accesibilidad.mjs";
 import {parametrosDemo,rutaModuloDemo} from "./contexto-ruta.mjs";
 // Mantiene oculto el documento parcial hasta montar contenido y navegación.
 const raiz=document.documentElement,arranque=document.getElementById("arranque-modulo");
@@ -11,7 +12,7 @@ async function iniciar(){
  await import("./"+ruta+"/"+modulos[ruta]);if(v?.activa){for(const k of ["empleado","sucursal"]){const n=document.getElementById(k);if(n)n.disabled=true;}for(const a of document.querySelectorAll("main a,header a")){const u=new URL(a.href,location.href);if(u.origin!==location.origin||!u.pathname.startsWith("/demostraciones/"))continue;const destino=u.pathname.split("/").filter(Boolean).filter(x=>x!=="index.html").at(-1),key=rutaAdmin(destino,u.searchParams.get("vista"));if(key&&!accesoVista(v.d,v.i,key)||destino==="demostraciones"&&u.searchParams.get("seccion")){a.hidden=true;continue;}if(key||destino==="demostraciones")a.href=urlVista(u.pathname+u.search,v);}}
  if(v?.activa){document.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||!u.pathname.startsWith("/demostraciones/"))return;const dest=u.pathname.split("/").filter(Boolean).filter(x=>x!=="index.html").at(-1),key=rutaAdmin(dest,u.searchParams.get("vista"));if(key&&!accesoVista(v.d,v.i,key)){e.preventDefault();return;}if(key||dest==="demostraciones"){a.href=urlVista(u.pathname+u.search,v);}} ,true);}
  document.querySelector(".admin-shell>main")?.removeAttribute("aria-busy");
- raiz.dataset.moduloEstado="listo";if(arranque)arranque.hidden=true;
+ prepararAccesibilidad();raiz.dataset.moduloEstado="listo";if(arranque)arranque.hidden=true;
  if(permitida&&window===window.top){const {montarPanelPersistente}=await import("./panel-persistente.mjs?v=52t8k2b");montarPanelPersistente();}
 }
 iniciar().catch(e=>{

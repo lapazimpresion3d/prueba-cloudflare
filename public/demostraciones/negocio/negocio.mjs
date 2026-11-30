@@ -36,7 +36,7 @@ if(!base||!plan||!t){
   else if(!practica||datos.marca.icono===base.marca.icono&&datos.nombre===base.nombre&&datos.marca.color===base.marca.color){const img=el("img");img.src=logoDemo(base.id);img.alt="";img.addEventListener("error",()=>$("logo").textContent=t.sigla);$("logo").replaceChildren(img);}
   else $("logo").textContent=datos.marca.icono;
   if(datos.portada){const img=el("img",undefined,"portada-practica");img.src=datos.portada;img.alt="";$("arte").append(img);}
-  else{const svg=ilustracionPortada(t.estilo);if(svg){const fondo=el("div",undefined,"portada-ilustrada");fondo.innerHTML=svg;$("arte").append(fondo);}const foto=portadaDemo(base.id);if(foto){const img=el("img",undefined,"portada-fotografica");img.alt="";img.addEventListener("load",()=>{$("arte").querySelector(".portada-ilustrada")?.remove();});img.addEventListener("error",()=>img.remove());img.src=foto;$("arte").append(img);}}
+  else{const svg=ilustracionPortada(t.estilo);if(svg){const fondo=el("div",undefined,"portada-ilustrada");fondo.innerHTML=svg;$("arte").append(fondo);}const foto=portadaDemo(base.id);if(foto){const img=el("img",undefined,"portada-fotografica");img.alt="";img.addEventListener("load",()=>{$("arte").querySelector(".portada-ilustrada")?.remove();});img.addEventListener("error",()=>img.remove());img.fetchPriority="high";img.decoding="async";img.src=foto;$("arte").append(img);}}
   const arte=el("div",undefined,"arte-emblema");
   const simbolo=el("div",undefined,"arte-vector");
   if(practica&&datos.marca.icono!==base.marca.icono)simbolo.textContent=datos.marca.icono;
@@ -64,7 +64,7 @@ if(!base||!plan||!t){
     $("productos").replaceChildren(...lista.map(p=>{
       const card=el("article",undefined,"producto");
       const imagen=el("div",undefined,"imagen-producto");
-      if(imagenOfertaSegura(p.imagen)){const img=el("img");img.src=p.imagen;img.alt=p.nombre;img.loading="lazy";img.addEventListener("error",()=>imagen.replaceChildren(el("span",(Object.hasOwn(t.iconos,p.categoria)?t.iconos[p.categoria]:datos.marca.icono))));imagen.append(img);}
+      if(imagenOfertaSegura(p.imagen)){const img=el("img");img.loading="lazy";img.decoding="async";img.alt=p.nombre;img.src=p.imagen;img.addEventListener("error",()=>imagen.replaceChildren(el("span",(Object.hasOwn(t.iconos,p.categoria)?t.iconos[p.categoria]:datos.marca.icono))));imagen.append(img);}
       else{imagen.append(el("span",(Object.hasOwn(t.iconos,p.categoria)?t.iconos[p.categoria]:datos.marca.icono)));imagen.setAttribute("aria-hidden","true");}
       const cuerpo=el("div",undefined,"producto-texto");
       cuerpo.append(el("p",p.categoria,"categoria"),el("h3",p.nombre),el("p",p.descripcion,"descripcion"),el("strong",importe(p.precioCentavos),"precio"));
