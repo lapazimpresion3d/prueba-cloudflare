@@ -6,6 +6,9 @@ on:
     paths:
       - 'public/imagenes/*.webp'
       - 'public/demostraciones/turismo/*.webp'
+      - 'public/demostraciones/turismo/bahia.svg'
+      - 'public/demostraciones/turismo/index.html'
+      - 'public/demostraciones/identidad.mjs'
       - 'public/demostraciones/identidad/*.svg'
       - 'scripts/verificar-recursos-demo.mjs'
 permissions:
